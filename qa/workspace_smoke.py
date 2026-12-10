@@ -28,22 +28,37 @@ def run(origin):
                     document.dispatchEvent(a);document.dispatchEvent(b);
                 }""")
                 expect(page.locator("#nav")).to_have_attribute("aria-expanded", "true")
-            assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
+            assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "light"
+            if width == 390:
+                assert page.evaluate("Math.abs(document.querySelector('#sidebar').getBoundingClientRect().width - innerWidth/2) < 2")
+            assert page.locator("#more-toggle").count() == 0
             page.get_by_role("button", name="Settings", exact=True).click()
-            expect(page.locator("#settings-panel")).to_contain_text("No account is connected.")
-            page.get_by_role("button", name="More options", exact=True).click()
+            expect(page.locator("#settings-panel")).to_be_visible()
+            page.locator("#settings-search").fill("appearance")
+            expect(page.get_by_text("General", exact=True)).to_be_visible()
+            expect(page.get_by_text("Model and response", exact=True)).not_to_be_visible()
+            page.locator("#settings-search").fill("")
+            page.get_by_text("General", exact=True).click()
+            page.locator("#text-size").select_option("large")
+            page.get_by_text("Model and response", exact=True).click()
+            page.locator("#reply-length").select_option("60")
+            expect(page.locator("html")).to_have_attribute("data-chat-text", "large")
+            page.get_by_text("Chats and folders", exact=True).click()
             page.get_by_text("Manage folders", exact=True).click()
             page.locator("#folder-name").fill("Research")
             page.get_by_role("button", name="Add", exact=True).click()
+            page.get_by_role("button", name="Back from settings").click()
             page.get_by_role("button", name="New chat").click()
             if width == 390:
                 page.get_by_role("button", name="Chats", exact=True).click()
-            if not page.locator("#more-panel").is_visible():
-                page.get_by_role("button", name="More options", exact=True).click()
+            page.get_by_role("button", name="Settings", exact=True).click()
             if not page.locator("#move").is_visible():
+                if not page.get_by_text("Chat settings", exact=True).is_visible():
+                    page.get_by_text("Chats and folders", exact=True).click()
                 page.get_by_text("Chat settings", exact=True).click()
             page.locator("#move").select_option("Research")
             page.get_by_role("button", name="Pin chat", exact=True).click()
+            page.get_by_role("button", name="Back from settings").click()
             expect(page.locator("#pinned-group")).to_be_visible()
             if width == 390:
                 page.get_by_role("button", name="Close chat history").click()
@@ -51,6 +66,9 @@ def run(origin):
             for label in ("Camera", "Photos", "Files"):
                 expect(page.get_by_role("button", name=label, exact=True)).to_be_visible()
             assert page.locator("#camera").get_attribute("capture") == "environment"
+            page.locator("#prompt").click()
+            expect(page.locator("#attach")).not_to_have_attribute("open", "")
+            page.locator("#attach summary").click()
             with page.expect_file_chooser() as chooser:
                 page.get_by_role("button", name="Files", exact=True).click()
             chooser.value.set_files({"name": "fixture.txt", "mimeType": "text/plain", "buffer": b"not model input"})
@@ -65,12 +83,15 @@ def run(origin):
             expect(page.locator("#status")).to_contain_text("Original ready")
             page.reload()
             expect(page.locator("#messages article")).to_have_count(2)
+            expect(page.locator("html")).to_have_attribute("data-chat-text", "large")
             if width == 390:
                 page.get_by_role("button", name="Chats", exact=True).click()
             expect(page.locator("#pinned")).to_contain_text("<img src=remote>")
-            page.get_by_role("button", name="More options", exact=True).click()
+            page.get_by_role("button", name="Settings", exact=True).click()
+            page.get_by_text("Chats and folders", exact=True).click()
             page.get_by_text("Chat settings", exact=True).click()
             expect(page.locator("#move")).to_have_value("Research")
+            page.get_by_role("button", name="Back from settings").click()
             page.get_by_role("button", name="Search chats", exact=True).click()
             page.locator("#search").fill("impossible title")
             expect(page.locator("#history")).to_contain_text("No chats match.")

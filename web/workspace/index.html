@@ -12,18 +12,11 @@
     <section id="pinned-group" aria-labelledby="pinned-heading" hidden><h2 id="pinned-heading">Pinned</h2><nav id="pinned" aria-label="Pinned chats"></nav></section>
     <section aria-labelledby="chat-heading"><h2 id="chat-heading">Chats</h2><nav id="history" aria-label="Recent chats"></nav></section>
   </div>
-  <div class="drawer-panel" id="more-panel" hidden>
-    <label class="stack">Folder filter <select id="filter"></select></label>
-    <details><summary>Manage folders</summary><form id="folder-form" class="inline"><label for="folder-name" class="sr">New folder name</label><input id="folder-name" maxlength="32" required placeholder="Folder name"><button>Add</button></form></details>
-    <details class="chat-controls"><summary>Chat settings</summary><div class="bar"><label for="move">Chat folder</label><select id="move"></select><button id="pin-chat" type="button">Pin chat</button><button id="delete-chat" type="button">Delete chat</button></div></details>
-  </div>
-  <div class="drawer-panel" id="settings-panel" hidden><strong>Settings</strong><p>History is stored in this browser. Only attachment names are saved. No account is connected.</p><p>Astra Mini generates text locally and does not read images or file contents.</p><button id="demo" type="button">Try a sample prompt</button></div>
   <footer class="drawer-footer">
     <button id="new-chat" type="button" class="iconbtn primary" aria-label="New chat"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
     <div class="footer-actions">
       <button id="search-toggle" type="button" class="iconbtn" aria-label="Search chats" aria-controls="search-box" aria-expanded="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></svg></button>
-      <button id="more-toggle" type="button" class="iconbtn" aria-label="More options" aria-controls="more-panel" aria-expanded="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
-      <button id="settings-toggle" type="button" class="iconbtn" aria-label="Settings" aria-controls="settings-panel" aria-expanded="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.5 5.5l2 2m9 9 2 2m0-13-2 2m-9 9-2 2"/></svg></button>
+      <button id="settings-toggle" type="button" class="iconbtn" aria-label="Settings" aria-controls="settings-panel" aria-expanded="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m9.2 3.7.7 2.1 1.1-.2h2l1.1.2.7-2.1 2.6 1.5-1.4 1.8.7.8 1 1.7.4 1.1 2.2-.3v3l-2.2-.3-.4 1.1-1 1.7-.7.8 1.4 1.8-2.6 1.5-.7-2.1-1.1.2h-2l-1.1-.2-.7 2.1-2.6-1.5L8 17l-.7-.8-1-1.7-.4-1.1-2.2.3v-3l2.2.3.4-1.1 1-1.7.7-.8-1.4-1.8z"/><circle cx="12" cy="12" r="3"/></svg></button>
     </div>
   </footer>
 </aside>
@@ -53,4 +46,29 @@
   <input id="files" type="file" multiple hidden>
   <p id="status" role="status" class="quiet-status">Loading the local checkpoint…</p>
 </form>
-</main></div></body></html>
+</main></div><div id="settings-panel" class="settings-overlay" hidden>
+  <section id="settings-card" aria-label="Settings">
+    <header class="settings-title"><button id="settings-back" class="iconbtn" type="button" aria-label="Back from settings"><span aria-hidden="true">←</span></button><h2>Settings</h2></header>
+    <label class="stack settings-search"><span class="sr">Search settings</span><input id="settings-search" type="search" placeholder="Search settings"></label>
+    <details class="settings-group" data-keywords="account login sign in profile"><summary>Account <small>Guest</small></summary><p>Supabase sign-in is not live yet. Guest history stays on this browser.</p></details>
+    <details class="settings-group" data-keywords="general appearance text font theme"><summary>General</summary>
+      <label class="stack">Chat text size<select id="text-size"><option value="normal">Standard</option><option value="large">Larger</option></select></label>
+      <p>Appearance: White glass.</p>
+    </details>
+    <details class="settings-group" data-keywords="model response length limits"><summary>Model and response</summary>
+      <label class="stack">Model response length<select id="reply-length"><option value="60">Short</option><option value="110">Standard</option><option value="160">Longer</option></select></label>
+      <p>Astra Mini generates text locally and does not read images or file contents.</p>
+      <button id="demo" type="button">Try a sample prompt</button>
+    </details>
+    <details class="settings-group" data-keywords="chats folders pin organize history"><summary>Chats and folders</summary>
+    <label class="stack">Folder filter <select id="filter"></select></label>
+    <details><summary>Manage folders</summary><form id="folder-form" class="inline"><label for="folder-name" class="sr">New folder name</label><input id="folder-name" maxlength="32" required placeholder="Folder name"><button>Add</button></form></details>
+    <details class="chat-controls"><summary>Chat settings</summary><div class="bar"><label for="move">Chat folder</label><select id="move"></select><button id="pin-chat" type="button">Pin chat</button><button id="delete-chat" type="button">Delete chat</button></div></details>
+    </details>
+    <details class="settings-group" data-keywords="history data storage privacy export"><summary>History and data</summary>
+      <p>History is stored in this browser. Only attachment names are saved. No account is connected.</p>
+      <button id="export-chat" type="button">Export current chat</button>
+    </details>
+    <p id="settings-empty" hidden>No settings match.</p>
+  </section>
+</div></body></html>

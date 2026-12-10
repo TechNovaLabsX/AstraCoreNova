@@ -27,13 +27,15 @@ const make=(tag,value)=>{const n=document.createElement(tag);if(value!==undefine
 const txt=(x,n)=>typeof x==="string"?x.slice(0,n):"";
 const local=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"{}")||{};}catch{return {};}};
 let state=local(), selected=state.selected, current=null, picks=[], token=0;
+let prefs={size:state.prefs?.size==="large"?"large":"normal",
+           length:[60,110,160].includes(state.prefs?.length)?state.prefs.length:110};
 state={folders:Array.isArray(state.folders)?[...new Set(state.folders.map(x=>txt(x,32)).filter(Boolean))].slice(0,12):[],
        chats:Array.isArray(state.chats)?state.chats.filter(x=>x&&typeof x.id==="string").slice(0,24).map(x=>({
          id:txt(x.id,60),title:txt(x.title,50)||"New chat",folder:txt(x.folder,32),pinned:x.pinned===true,
          rows:Array.isArray(x.rows)?x.rows.filter(y=>y&&["user","assistant"].includes(y.role)).slice(-32).map(y=>({
            role:y.role,text:txt(y.text,240),files:Array.isArray(y.files)?y.files.slice(0,3).map(n=>txt(n,120)):[]})):[]
        })):[]};
-const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({...state,selected}));}catch{/* The session remains available in this tab. */}};
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({...state,selected,prefs}));}catch{/* The session remains available in this tab. */}};
 const active=()=>state.chats.find(x=>x.id===selected);
 function newChat(){
  if(state.chats.length>=24){$("status").dataset.alert="true";$("status").textContent="24 chats are saved. Delete one before starting another.";return;}
@@ -126,7 +128,7 @@ $("new-chat").onclick=newChat;
 $("drawer-home").onclick=()=>drawer(false);
 $("pin-chat").onclick=()=>{const c=active();if(c){c.pinned=!c.pinned;draw();save();}};
 function panel(name){
- const ids={search:"search-box",more:"more-panel",settings:"settings-panel"};
+ const ids={search:"search-box",settings:"settings-panel"};
  const target=$(ids[name]);
  const show=target.hidden;
  for(const [key,id] of Object.entries(ids)){
@@ -136,9 +138,47 @@ function panel(name){
  if(name==="search"&&show)$("search").focus();
  if($("search-box").hidden&&$("search").value){$("search").value="";draw();}
 }
+function closePanels(){
+ for(const [key,id] of [["search","search-box"],["settings","settings-panel"]]){
+   $(id).hidden=true;$(key+"-toggle").setAttribute("aria-expanded","false");
+ }
+ if($("search").value){$("search").value="";draw();}
+}
 $("search-toggle").onclick=()=>panel("search");
-$("more-toggle").onclick=()=>panel("more");
-$("settings-toggle").onclick=()=>panel("settings");
+
+$("settings-toggle").onclick=()=>{
+ panel("settings");
+ if(!$("settings-panel").hidden)$("settings-back").focus();
+};
+$("settings-back").onclick=()=>{closePanels();$("settings-toggle").focus();};
+$("settings-search").oninput=()=>{
+ const q=$("settings-search").value.trim().toLowerCase();let shown=0;
+ for(const group of document.querySelectorAll(".settings-group")){
+  group.hidden=!!q&&!group.dataset.keywords.includes(q)&&!group.querySelector("summary").textContent.toLowerCase().includes(q);
+  if(!group.hidden)shown++;
+ }
+ $("settings-empty").hidden=shown>0;
+};
+document.addEventListener("click",e=>{
+ const el=e.target;
+ if(!el.closest)return;
+ if($("attach").open&&!el.closest("#attach"))$("attach").open=false;
+ if(!el.closest("#search-box,#settings-card,#search-toggle,#settings-toggle"))closePanels();
+ if($("sidebar").classList.contains("open")&&!el.closest("#sidebar,#nav,#settings-panel"))drawer(false);
+});
+function applyPrefs(){
+ document.documentElement.dataset.chatText=prefs.size;
+ $("text-size").value=prefs.size;$("reply-length").value=String(prefs.length);
+}
+$("text-size").onchange=()=>{prefs.size=$("text-size").value==="large"?"large":"normal";applyPrefs();save();};
+$("reply-length").onchange=()=>{const size=Number($("reply-length").value);if([60,110,160].includes(size)){prefs.length=size;save();}};
+$("export-chat").onclick=()=>{
+ const c=active();if(!c||!c.rows.length){$("status").dataset.alert="true";$("status").textContent="Open a chat with messages to export.";return;}
+ const archive={format:"astra-chat-v1",title:c.title,messages:c.rows};
+ const href=URL.createObjectURL(new Blob([JSON.stringify(archive,null,2)],{type:"application/json"}));
+ const a=make("a");a.href=href;a.download="astracore-chat.json";a.click();setTimeout(()=>URL.revokeObjectURL(href),2000);
+};
+applyPrefs();
 $("search").oninput=draw;$("filter").onchange=draw;
 $("move").onchange=()=>{const c=active();if(c){c.folder=$("move").value;draw();save();}};
 $("folder-form").onsubmit=e=>{
@@ -171,12 +211,12 @@ document.addEventListener("touchend",e=>{
  touch=null;
 },{passive:true});
 document.addEventListener("touchcancel",()=>{touch=null;},{passive:true});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false);});
-$("demo").onclick=()=>{$("prompt").value="What is a test?";$("prompt").focus();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("attach").open=false;closePanels();drawer(false);}});
+$("demo").onclick=()=>{closePanels();drawer(false);$("prompt").value="What is a test?";$("prompt").focus();};
 $("model").onchange=loadModel;
 $("run").onsubmit=e=>{
  e.preventDefault();const prompt=$("prompt").value.trim();if(!current||!prompt||prompt.length>240)return;
- const output=generate(current,prompt,110,42)||"(Model emitted a stop character.)";
+ const output=generate(current,prompt,prefs.length,42)||"(Model emitted a stop character.)";
  const attached=picks.map(f=>f.name);
  if(!active())newChat();
  const c=active();if(!c)return;if(!c.rows.length)c.title=prompt.slice(0,50);
