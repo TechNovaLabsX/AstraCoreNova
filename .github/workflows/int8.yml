@@ -1,0 +1,26 @@
+name: Original INT8 checkpoint
+on:
+  push:
+    branches: [main]
+    paths: ['nova_quantize.py','test_quantize.py','models/**','data/**','.github/workflows/int8.yml']
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify deterministic codec and held-out quality
+        run: python3 -m unittest -v test_nova test_quantize
+      - name: Measure checkpoint bytes, quality and repeatable timing
+        run: |
+          python3 nova_quantize.py > "$RUNNER_TEMP/astra-int8-metrics.json"
+          cat "$RUNNER_TEMP/astra-int8-metrics.json"
+          {
+            printf '### Original float and INT8 comparison\n\n```json\n'
+            cat "$RUNNER_TEMP/astra-int8-metrics.json"
+            printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
