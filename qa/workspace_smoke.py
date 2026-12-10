@@ -1,0 +1,62 @@
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+
+from playwright.sync_api import expect, sync_playwright
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(origin):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        for width in (390, 1280):
+            page = browser.new_page(viewport={"width": width, "height": 880})
+            errors, requests = [], []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("request", lambda req: requests.append(req.url))
+            page.goto(origin + "/web/workspace/")
+            expect(page.locator("#status")).to_contain_text("INT8 ready")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            if width == 390:
+                page.get_by_role("button", name="Chats", exact=True).click()
+            page.get_by_text("Manage folders", exact=True).click()
+            page.locator("#folder-name").fill("Research")
+            page.get_by_role("button", name="Add", exact=True).click()
+            page.get_by_role("button", name="New chat").click()
+            page.locator("#move").select_option("Research")
+            page.locator("#attach summary").click()
+            for label in ("Camera", "Photos", "Files"):
+                expect(page.get_by_role("button", name=label, exact=True)).to_be_visible()
+            assert page.locator("#camera").get_attribute("capture") == "environment"
+            with page.expect_file_chooser() as chooser:
+                page.get_by_role("button", name="Files", exact=True).click()
+            chooser.value.set_files({"name": "fixture.txt", "mimeType": "text/plain", "buffer": b"not model input"})
+            expect(page.locator("#attachments")).to_contain_text("fixture.txt")
+            page.locator("#prompt").fill("<img src=remote>")
+            page.get_by_role("button", name="Send", exact=True).click()
+            expect(page.locator("#messages article")).to_have_count(2)
+            expect(page.locator("#messages")).to_contain_text("<img src=remote>")
+            expect(page.locator("#messages")).to_contain_text("fixture.txt")
+            assert page.locator("#messages img").count() == 0
+            page.locator("#model").select_option("float")
+            expect(page.locator("#status")).to_contain_text("Original ready")
+            page.reload()
+            expect(page.locator("#messages article")).to_have_count(2)
+            expect(page.locator("#move")).to_have_value("Research")
+            if width == 390:
+                page.get_by_role("button", name="Chats", exact=True).click()
+            page.locator("#search").fill("impossible title")
+            expect(page.locator("#history")).to_contain_text("No chats match.")
+            assert not errors and all(u.startswith(origin) for u in requests), (errors, requests)
+            print(f"PASS {width}px: local INT8/float, folder, persistence, search, local file picker, and safe message text.")
+            page.close()
+        browser.close()
+
+
+if __name__ == "__main__":
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=ROOT)) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        run(f"http://127.0.0.1:{server.server_port}")
