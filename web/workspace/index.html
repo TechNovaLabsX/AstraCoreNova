@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>AstraCoreNova Workspace</title><link rel="stylesheet" href="workspace.css"><script src="workspace.js" defer></script>
+<body><div class="shell">
+<aside id="sidebar" aria-label="Chats">
+  <div class="brand"><span class="mark" aria-hidden="true">✳</span><div><strong>AstraCoreNova</strong><small>TECHNOVA LABS</small></div></div>
+  <button id="new-chat" type="button" class="primary wide">＋ New chat</button>
+  <label class="stack">Search chats <input type="search" id="search" maxlength="80" placeholder="Find a conversation"></label>
+  <label class="stack">Folder filter <select id="filter"></select></label>
+  <details><summary>Manage folders</summary><form id="folder-form" class="inline"><label for="folder-name" class="sr">New folder name</label><input id="folder-name" maxlength="32" required placeholder="Folder name"><button>Add</button></form></details>
+  <nav id="history" aria-label="Recent chats"></nav>
+  <p class="foot">History stays in this browser. Only names of attachments are kept with a chat.</p>
+</aside>
+<main id="main">
+<header class="top">
+  <button id="nav" type="button" aria-controls="sidebar" aria-expanded="false">Chats</button>
+  <div><span class="eyebrow">LOCAL MODEL LAB</span><strong id="chat-title">New chat</strong></div>
+  <label class="stack model">Model <select id="model"><option value="int8">Astra Mini · INT8</option><option value="float">Astra Mini · Original</option></select></label>
+</header>
+<div class="bar"><label for="move">Chat folder</label><select id="move"></select><button id="delete-chat" type="button">Delete chat</button></div>
+<section id="thread" aria-label="Conversation">
+  <div id="welcome" class="welcome"><span class="mark" aria-hidden="true">✳</span><h1>Start a conversation.</h1><p>This is a small original text model. It generates one prompt at a time and does not read images or files.</p><button id="demo" type="button">Try a sample prompt</button></div>
+  <div id="messages" aria-live="polite"></div>
+</section>
+<form id="run" class="composer">
+  <label for="prompt" class="sr">Message</label><textarea id="prompt" maxlength="240" rows="2" required placeholder="Message AstraCoreNova"></textarea>
+  <ul id="attachments" aria-label="Selected attachments"></ul>
+  <div class="actions">
+    <details id="attach"><summary aria-label="Add attachment">＋ Attach</summary>
+     <div class="picker"><button type="button" data-picker="camera">Camera</button><button type="button" data-picker="photos">Photos</button><button type="button" data-picker="files">Files</button></div>
+    </details>
+    <button id="generate" class="primary" disabled>Send</button>
+  </div>
+  <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+  <input id="photos" type="file" accept="image/*" multiple hidden>
+  <input id="files" type="file" multiple hidden>
+  <p id="status" role="status">Loading the local checkpoint…</p>
+</form>
+</main></div></body></html>
