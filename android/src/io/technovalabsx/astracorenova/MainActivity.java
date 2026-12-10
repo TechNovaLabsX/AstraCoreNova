@@ -1,0 +1,95 @@
+package io.technovalabsx.astracorenova;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Bundle;
+import android.webkit.CookieManager;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+import java.util.ArrayList;
+
+public final class MainActivity extends Activity {
+    private static final String HOST = "astracore-nova.vercel.app";
+    private static final String APP = "https://" + HOST + "/web/workspace/";
+    private static final int FILE_REQUEST = 41;
+    private WebView web;
+    private ValueCallback<Uri[]> selected;
+    private static boolean allowed(Uri uri) {
+        if (uri == null || !"https".equals(uri.getScheme()) || !HOST.equals(uri.getHost())
+                || uri.getUserInfo() != null || (uri.getPort() != -1 && uri.getPort() != 443)) return false;
+        String path = uri.getPath();
+        return "/web/workspace/".equals(path) || "/web/workspace/index.html".equals(path);
+    }
+    @Override public void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        web = new WebView(this);
+        setContentView(web);
+        WebSettings settings = web.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(false);
+        settings.setAllowContentAccess(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setSupportMultipleWindows(false);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false);
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !allowed(request.getUrl());
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame())
+                    Toast.makeText(MainActivity.this, "Couldn't open AstraCoreNova. Check your connection.", Toast.LENGTH_LONG).show();
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView source, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (!allowed(Uri.parse(source.getUrl() == null ? "" : source.getUrl()))) {
+                    callback.onReceiveValue(null);
+                    return true;
+                }
+                if (selected != null) selected.onReceiveValue(null);
+                selected = callback;
+                try {
+                    startActivityForResult(params.createIntent(), FILE_REQUEST);
+                } catch (ActivityNotFoundException | SecurityException e) {
+                    selected.onReceiveValue(null);
+                    selected = null;
+                }
+                return true;
+            }
+        });
+        web.loadUrl(APP);
+    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != FILE_REQUEST || selected == null) return;
+        ValueCallback<Uri[]> callback = selected;
+        selected = null;
+        ArrayList<Uri> safe = new ArrayList<>();
+        if (resultCode == RESULT_OK && data != null && data.getClipData() != null) {
+            for (int i = 0; i < data.getClipData().getItemCount() && safe.size() < 3; i++) {
+                Uri uri = data.getClipData().getItemAt(i).getUri();
+                if (uri != null && "content".equals(uri.getScheme())) safe.add(uri);
+            }
+        } else {
+            Uri[] values = WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+            if (values != null) for (Uri uri : values)
+                if (safe.size() < 3 && uri != null && "content".equals(uri.getScheme())) safe.add(uri);
+        }
+        callback.onReceiveValue(safe.isEmpty() ? null : safe.toArray(new Uri[0]));
+    }
+    @Override protected void onDestroy() {
+        if (selected != null) { selected.onReceiveValue(null); selected = null; }
+        if (web != null) { web.destroy(); web = null; }
+        super.onDestroy();
+    }
+}
