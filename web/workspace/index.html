@@ -10,17 +10,19 @@
   <label class="stack">Folder filter <select id="filter"></select></label>
   <details><summary>Manage folders</summary><form id="folder-form" class="inline"><label for="folder-name" class="sr">New folder name</label><input id="folder-name" maxlength="32" required placeholder="Folder name"><button>Add</button></form></details>
   <nav id="history" aria-label="Recent chats"></nav>
+  <details class="chat-controls"><summary>Chat settings</summary><div class="bar"><label for="move"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Chat folder</label><select id="move"></select><button id="delete-chat" type="button" class="iconbtn"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg> Delete chat</button></div></details>
+  <details class="model-info"><summary>About this local model</summary><p>Astra Mini generates one prompt at a time. It does not read images or file contents.</p><button id="demo" type="button">Try a sample prompt</button></details>
   <p class="foot">History stays in this browser. Only names of attachments are kept with a chat.</p>
 </aside>
 <main id="main">
 <header class="top">
   <button id="nav" type="button" aria-controls="sidebar" aria-expanded="false" class="iconbtn"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M9 5v14"/></svg> Chats</button>
-  <div><span class="eyebrow">LOCAL MODEL LAB</span><strong id="chat-title">New chat</strong></div>
-  <label class="stack model">Model <select id="model"><option value="int8">Astra Mini · INT8</option><option value="float">Astra Mini · Original</option></select></label>
+  <div class="page-title"><strong id="chat-title">New chat</strong></div>
+  <label class="stack model"><span class="sr">Model</span><select id="model"><option value="int8">Astra Mini · INT8</option><option value="float">Astra Mini · Original</option></select></label>
 </header>
-<div class="bar"><label for="move"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Chat folder</label><select id="move"></select><button id="delete-chat" type="button" class="iconbtn"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg> Delete chat</button></div>
+
 <section id="thread" aria-label="Conversation">
-  <div id="welcome" class="welcome"><span class="mark" aria-hidden="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.5 5 4 7.5 9 9-5 1.5-7.5 4-9 9-1.5-5-4-7.5-9-9 5-1.5 7.5-4 9-9z"/><circle cx="18.8" cy="4.8" r="1"/></svg></span><h1>Start a conversation.</h1><p>This is a small original text model. It generates one prompt at a time and does not read images or files.</p><button id="demo" type="button">Try a sample prompt</button></div>
+  <div id="welcome" class="welcome"><span class="mark" aria-hidden="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.5 5 4 7.5 9 9-5 1.5-7.5 4-9 9-1.5-5-4-7.5-9-9 5-1.5 7.5-4 9-9z"/><circle cx="18.8" cy="4.8" r="1"/></svg></span><h1>What would you like to explore?</h1></div>
   <div id="messages" aria-live="polite"></div>
 </section>
 <form id="run" class="composer">
@@ -35,6 +37,6 @@
   <input id="camera" type="file" accept="image/*" capture="environment" hidden>
   <input id="photos" type="file" accept="image/*" multiple hidden>
   <input id="files" type="file" multiple hidden>
-  <p id="status" role="status">Loading the local checkpoint…</p>
+  <p id="status" role="status" class="quiet-status">Loading the local checkpoint…</p>
 </form>
 </main></div></body></html>
