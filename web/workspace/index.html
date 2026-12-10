@@ -47,8 +47,8 @@
   <p id="status" role="status" class="quiet-status">Loading the local checkpoint…</p>
 </form>
 </main></div><div id="settings-panel" class="settings-overlay" hidden>
-  <section id="settings-card" aria-label="Settings">
-    <header class="settings-title"><button id="settings-back" class="iconbtn" type="button" aria-label="Back from settings"><span aria-hidden="true">←</span></button><h2>Settings</h2></header>
+  <section id="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+    <header class="settings-title"><button id="settings-back" class="iconbtn" type="button" aria-label="Back from settings"><span aria-hidden="true">←</span></button><h2 id="settings-heading">Settings</h2></header>
     <label class="stack settings-search"><span class="sr">Search settings</span><input id="settings-search" type="search" placeholder="Search settings"></label>
     <details class="settings-group" data-keywords="account login sign in profile"><summary>Account <small>Guest</small></summary><p>Supabase sign-in is not live yet. Guest history stays on this browser.</p></details>
     <details class="settings-group" data-keywords="general appearance text font theme"><summary>General</summary>

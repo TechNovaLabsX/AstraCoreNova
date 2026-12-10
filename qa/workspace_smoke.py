@@ -33,7 +33,11 @@ def run(origin):
                 assert page.evaluate("Math.abs(document.querySelector('#sidebar').getBoundingClientRect().width - innerWidth/2) < 2")
             assert page.locator("#more-toggle").count() == 0
             page.get_by_role("button", name="Settings", exact=True).click()
-            expect(page.locator("#settings-panel")).to_be_visible()
+            expect(page.get_by_role("dialog", name="Settings")).to_be_visible()
+            assert page.evaluate("""() => {
+              const r=document.querySelector('#settings-card').getBoundingClientRect();
+              return Math.abs(r.width-innerWidth)<2 && Math.abs(r.height-innerHeight)<2;
+            }""")
             page.locator("#settings-search").fill("appearance")
             expect(page.get_by_text("General", exact=True)).to_be_visible()
             expect(page.get_by_text("Model and response", exact=True)).not_to_be_visible()

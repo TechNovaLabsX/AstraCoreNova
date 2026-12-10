@@ -72,3 +72,11 @@ aside{gap:.35rem;padding:.8rem;box-shadow:none}.mark,.welcome .mark{background:#
 .composer{margin-bottom:max(1.35rem,calc(env(safe-area-inset-bottom,0px) + .75rem))}
 .composer textarea{min-height:46px;height:46px}
 @media(max-width:720px){.top{padding-top:max(.45rem,env(safe-area-inset-top,0px))}.composer textarea{font-size:16px}.picker{bottom:calc(100% + .45rem)}}
+
+/* Settings is a whole-screen destination; only the chat drawer is half-width. */
+.settings-overlay{display:block;inset:0;padding:0;background:linear-gradient(150deg,#fff 20%,#f4faff 100%);overscroll-behavior:contain}
+#settings-card{width:100%;height:100dvh;max-height:none;overflow:auto;border:0;border-radius:0;box-shadow:none;
+ padding:max(1rem,env(safe-area-inset-top,0px)) clamp(.85rem,3vw,2rem) max(1rem,env(safe-area-inset-bottom,0px));}
+#settings-card>*{width:min(100%,40rem);margin-inline:auto}
+#settings-card .settings-title{min-height:48px}
+body:has(#settings-panel:not([hidden])){overflow:hidden}
