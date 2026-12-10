@@ -1,0 +1,149 @@
+'use strict';
+const $=id=>document.getElementById(id), START='\u0002', STOP='\u0003', UNKNOWN='\u0004';
+const validMatrix=(a,n,width)=>Array.isArray(a)&&a.length===n&&a.every(row=>Array.isArray(row)&&row.length===width&&row.every(Number.isFinite));
+function modelFrom(data){
+ const {alphabet:a,context:k,dim:d,embeddings:e,weights:w,bias:b}=data??{};
+ if(data?.format!=='astracore-nova-char-v1'||!Array.isArray(a)||a.length<3||a.length>512||!a.every(c=>typeof c==='string'&&[...c].length===1)||new Set(a).size!==a.length||![START,STOP,UNKNOWN].every(c=>a.includes(c))||!Number.isInteger(k)||k<1||k>128||!Number.isInteger(d)||d<1||d>128||!validMatrix(e,a.length,d)||!validMatrix(w,a.length,d)||!Array.isArray(b)||b.length!==a.length||!b.every(Number.isFinite))throw Error('Invalid checkpoint');
+ return {a,k,d,e,w,b,ids:new Map(a.map((c,i)=>[c,i]))};
+}
+function fromSeed(seed){let s=seed>>>0;return ()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296;};}
+function generate(m,prompt,count,seed){
+ const random=fromSeed(seed),ids=[...('User: '+prompt+'\nNova: ')].map(c=>m.ids.get(c)??m.ids.get(UNKNOWN));let out='';
+ for(let step=0;step<count;step++){
+  const v=Array(m.d).fill(0),pad=Math.max(0,m.k-ids.length),tail=ids.slice(-m.k),den=m.k*(m.k+1)/2;
+  for(let q=0;q<m.k;q++){const key=q<pad?m.ids.get(START):tail[q-pad],a=(q+1)/den;for(let j=0;j<m.d;j++)v[j]+=a*m.e[key][j];}
+  const h=v.map(x=>Math.tanh(3*x));const ranked=m.a.map((c,i)=>({c,i,score:m.b[i]+m.w[i].reduce((s,w,j)=>s+w*h[j],0)})).filter(x=>x.c!==START&&x.c!==UNKNOWN).sort((a,b)=>b.score-a.score).slice(0,8);
+  const weights=ranked.map(x=>Math.exp((x.score-ranked[0].score)/.7));let x=random()*weights.reduce((a,b)=>a+b,0),i=0;
+  while(i<weights.length-1&&x>=weights[i])x-=weights[i++];
+  const next=ranked[i];if(next.c===STOP)break;
+  out+=next.c;ids.push(next.i);
+ }return out;
+}
+
+const STORE="astra-workspace-v1";
+const MODELS={int8:"../../models/astracore-nova-char-int8.json",float:"../../models/astracore-nova-char.json"};
+const names={int8:"Astra Mini · INT8",float:"Astra Mini · Original"};
+const make=(tag,value)=>{const n=document.createElement(tag);if(value!==undefined)n.textContent=String(value);return n;};
+const txt=(x,n)=>typeof x==="string"?x.slice(0,n):"";
+const local=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"{}")||{};}catch{return {};}};
+let state=local(), selected=state.selected, current=null, picks=[], token=0;
+state={folders:Array.isArray(state.folders)?[...new Set(state.folders.map(x=>txt(x,32)).filter(Boolean))].slice(0,12):[],
+       chats:Array.isArray(state.chats)?state.chats.filter(x=>x&&typeof x.id==="string").slice(0,24).map(x=>({
+         id:txt(x.id,60),title:txt(x.title,50)||"New chat",folder:txt(x.folder,32),
+         rows:Array.isArray(x.rows)?x.rows.filter(y=>y&&["user","assistant"].includes(y.role)).slice(-32).map(y=>({
+           role:y.role,text:txt(y.text,240),files:Array.isArray(y.files)?y.files.slice(0,3).map(n=>txt(n,120)):[]})):[]
+       })):[]};
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({...state,selected}));}catch{/* The session remains available in this tab. */}};
+const active=()=>state.chats.find(x=>x.id===selected);
+function newChat(){
+ if(state.chats.length>=24){$("status").textContent="24 chats are saved. Delete one before starting another.";return;}
+ const id=globalThis.crypto?.randomUUID?.()??String(Date.now())+Math.random();
+ state.chats.unshift({id,title:"New chat",folder:"",rows:[]});select(id);
+}
+function select(id){
+ selected=id;picks=[];$("prompt").value="";draw();save();
+ $("sidebar").classList.remove("open");$("nav").setAttribute("aria-expanded","false");
+}
+function option(label,value){const o=make("option",label);o.value=value;return o;}
+function draw(){
+ const chat=active(), filter=$("filter").value;
+ $("filter").replaceChildren(option("All folders","*"),option("Unfiled",""), ...state.folders.map(n=>option(n,n)));
+ if([...$("filter").options].some(x=>x.value===filter)) $("filter").value=filter;
+ $("move").replaceChildren(option("Unfiled",""),...state.folders.map(n=>option(n,n)));
+ $("move").disabled=!chat;$("delete-chat").disabled=!chat;
+ if(chat)$("move").value=chat.folder;
+ $("chat-title").textContent=chat?.title??"New chat";
+ const query=$("search").value.trim().toLocaleLowerCase();
+ const list=$("history");list.replaceChildren();
+ for(const c of state.chats){
+  if($("filter").value!=="*"&&c.folder!==$("filter").value)continue;
+  if(query&&![c.title,...c.rows.map(m=>m.text)].some(s=>s.toLocaleLowerCase().includes(query)))continue;
+  const b=make("button",c.title);b.type="button";b.setAttribute("aria-current",String(c.id===selected));b.onclick=()=>select(c.id);list.append(b);
+ }
+ if(!list.children.length)list.append(make("p","No chats match."));
+ $("messages").replaceChildren();
+ $("welcome").hidden=!!chat?.rows.length;
+ for(const m of chat?.rows??[]){
+  const card=make("article");card.className=m.role;
+  card.append(make("strong",m.role==="user"?"You":"AstraCoreNova"),make("span",m.text));
+  if(m.files?.length)card.append(make("p","Local attachment names: "+m.files.join(", ")));
+  $("messages").append(card);
+ }
+ drawPicks();
+}
+function drawPicks(){
+ $("attachments").replaceChildren();
+ picks.forEach((file,idx)=>{
+   const row=make("li"), remove=make("button",file.name+" ×");remove.type="button";
+   remove.setAttribute("aria-label","Remove "+file.name);
+   remove.onclick=()=>{picks.splice(idx,1);drawPicks();};
+   row.append(remove);$("attachments").append(row);
+ });
+}
+function restorePacked(d){
+ if(d?.format!=="astracore-nova-char-int8-v1"||!Array.isArray(d.alphabet)||d.alphabet.length>512||
+    !Number.isInteger(d.dim)||d.dim<1||d.dim>128||
+    !Array.isArray(d.embeddings)||!Array.isArray(d.weights)||
+    d.embeddings.length!==d.alphabet.length||d.weights.length!==d.alphabet.length)throw Error("Invalid INT8");
+ function unpack(row,n){
+  if(!row||!Number.isFinite(row.scale)||row.scale<=0||row.scale>1e6||typeof row.int8!=="string"||
+  row.int8.length!==4*Math.ceil(n/3))throw Error("Invalid INT8 row");
+  const bytes=atob(row.int8);
+  if(bytes.length!==n)throw Error("Invalid INT8 length");
+  return [...bytes].map(c=>{const x=c.charCodeAt(0);if(x===128)throw Error("Invalid INT8 byte");return (x<128?x:x-256)*row.scale;});
+ }
+ return modelFrom({...d,format:"astracore-nova-char-v1",embeddings:d.embeddings.map(r=>unpack(r,d.dim)),
+  weights:d.weights.map(r=>unpack(r,d.dim)),bias:unpack(d.bias,d.alphabet.length)});
+}
+async function loadModel(){
+ const mode=$("model").value, request=++token;current=null;$("generate").disabled=true;
+ $("status").textContent="Loading "+names[mode]+"…";
+ try{
+  const response=await fetch(MODELS[mode]);
+  if(!response.ok)throw Error("Unavailable");
+  const parsed=await response.json(), m=mode==="int8"?restorePacked(parsed):modelFrom(parsed);
+  if(request!==token)return;
+  current=m;$("generate").disabled=false;$("status").textContent=names[mode]+" ready · local text generation.";
+ }catch{if(request===token)$("status").textContent="Checkpoint unavailable. Serve the project root, or try the other model.";}
+}
+for(const button of document.querySelectorAll("[data-picker]")){
+ button.onclick=()=>{const input=$(button.dataset.picker);input.value="";input.click();$("attach").open=false;};
+}
+for(const id of ["camera","photos","files"]){
+ $(id).onchange=()=>{
+  for(const file of $(id).files){
+   if(picks.length>=3)break;
+   picks.push({name:txt(file.name,120)||"Unnamed attachment"});
+  }
+  $(id).value="";drawPicks();
+  if(picks.length)$("status").textContent="Attachment names added locally. The model does not read their contents.";
+ };
+}
+$("new-chat").onclick=newChat;
+$("search").oninput=draw;$("filter").onchange=draw;
+$("move").onchange=()=>{const c=active();if(c){c.folder=$("move").value;draw();save();}};
+$("folder-form").onsubmit=e=>{
+ e.preventDefault();const name=$("folder-name").value.trim();
+ if(!name||name==="*"||state.folders.includes(name)||state.folders.length>=12)return;
+ state.folders.push(name);$("folder-name").value="";draw();save();
+};
+$("delete-chat").onclick=()=>{
+ if(!active()||!window.confirm("Delete this chat from this browser?"))return;
+ state.chats=state.chats.filter(x=>x.id!==selected);select(state.chats[0]?.id);
+};
+$("nav").onclick=()=>{
+ $("nav").setAttribute("aria-expanded",String($("sidebar").classList.toggle("open")));
+};
+$("demo").onclick=()=>{$("prompt").value="What is a test?";$("prompt").focus();};
+$("model").onchange=loadModel;
+$("run").onsubmit=e=>{
+ e.preventDefault();const prompt=$("prompt").value.trim();if(!current||!prompt||prompt.length>240)return;
+ const output=generate(current,prompt,110,42)||"(Model emitted a stop character.)";
+ const attached=picks.map(f=>f.name);
+ if(!active())newChat();
+ const c=active();if(!c)return;if(!c.rows.length)c.title=prompt.slice(0,50);
+ c.rows.push({role:"user",text:prompt,files:attached},{role:"assistant",text:output,files:[]});c.rows=c.rows.slice(-32);
+ picks=[];$("prompt").value="";$("status").textContent="Generated locally. Attachments were not read.";
+ draw();save();
+};
+if(!active())selected=state.chats[0]?.id;draw();loadModel();
