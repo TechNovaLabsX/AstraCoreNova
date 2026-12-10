@@ -21,12 +21,25 @@ def run(origin):
             expect(page.locator("#status")).to_contain_text("INT8 ready")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             if width == 390:
-                page.get_by_role("button", name="Chats", exact=True).click()
+                page.evaluate("""() => {
+                    const a=new Event('touchstart'), b=new Event('touchend');
+                    Object.defineProperty(a,'touches',{value:[{clientX:8,clientY:190}]});
+                    Object.defineProperty(b,'changedTouches',{value:[{clientX:140,clientY:193}]});
+                    document.dispatchEvent(a);document.dispatchEvent(b);
+                }""")
+                expect(page.locator("#nav")).to_have_attribute("aria-expanded", "true")
+            page.get_by_text("Settings", exact=True).click()
+            expect(page.locator(".drawer-settings")).to_contain_text("No account is connected.")
             page.get_by_text("Manage folders", exact=True).click()
             page.locator("#folder-name").fill("Research")
             page.get_by_role("button", name="Add", exact=True).click()
             page.get_by_role("button", name="New chat").click()
+            if width == 390:
+                page.get_by_role("button", name="Chats", exact=True).click()
+            page.get_by_text("Chat settings", exact=True).click()
             page.locator("#move").select_option("Research")
+            if width == 390:
+                page.get_by_role("button", name="Close chat history").click()
             page.locator("#attach summary").click()
             for label in ("Camera", "Photos", "Files"):
                 expect(page.get_by_role("button", name=label, exact=True)).to_be_visible()
@@ -45,9 +58,10 @@ def run(origin):
             expect(page.locator("#status")).to_contain_text("Original ready")
             page.reload()
             expect(page.locator("#messages article")).to_have_count(2)
-            expect(page.locator("#move")).to_have_value("Research")
             if width == 390:
                 page.get_by_role("button", name="Chats", exact=True).click()
+            page.get_by_text("Chat settings", exact=True).click()
+            expect(page.locator("#move")).to_have_value("Research")
             page.locator("#search").fill("impossible title")
             expect(page.locator("#history")).to_contain_text("No chats match.")
             assert not errors and all(u.startswith(origin) for u in requests), (errors, requests)
