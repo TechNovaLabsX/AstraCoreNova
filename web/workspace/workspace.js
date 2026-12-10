@@ -28,7 +28,8 @@ const txt=(x,n)=>typeof x==="string"?x.slice(0,n):"";
 const local=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"{}")||{};}catch{return {};}};
 let state=local(), selected=state.selected, current=null, picks=[], token=0;
 let prefs={size:state.prefs?.size==="large"?"large":"normal",
-           length:[60,110,160].includes(state.prefs?.length)?state.prefs.length:110};
+           length:[60,110,160].includes(state.prefs?.length)?state.prefs.length:110,
+           mode:state.prefs?.mode==="experimental"?"experimental":"guided"};
 state={folders:Array.isArray(state.folders)?[...new Set(state.folders.map(x=>txt(x,32)).filter(Boolean))].slice(0,12):[],
        chats:Array.isArray(state.chats)?state.chats.filter(x=>x&&typeof x.id==="string").slice(0,24).map(x=>({
          id:txt(x.id,60),title:txt(x.title,50)||"New chat",folder:txt(x.folder,32),pinned:x.pinned===true,
@@ -168,9 +169,10 @@ document.addEventListener("click",e=>{
 });
 function applyPrefs(){
  document.documentElement.dataset.chatText=prefs.size;
- $("text-size").value=prefs.size;$("reply-length").value=String(prefs.length);
+ $("text-size").value=prefs.size;$("reply-length").value=String(prefs.length);$("answer-mode").value=prefs.mode;
 }
 $("text-size").onchange=()=>{prefs.size=$("text-size").value==="large"?"large":"normal";applyPrefs();save();};
+$("answer-mode").onchange=()=>{prefs.mode=$("answer-mode").value==="experimental"?"experimental":"guided";applyPrefs();save();};
 $("reply-length").onchange=()=>{const size=Number($("reply-length").value);if([60,110,160].includes(size)){prefs.length=size;save();}};
 $("export-chat").onclick=()=>{
  const c=active();if(!c||!c.rows.length){$("status").dataset.alert="true";$("status").textContent="Open a chat with messages to export.";return;}
@@ -214,14 +216,27 @@ document.addEventListener("touchcancel",()=>{touch=null;},{passive:true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("attach").open=false;closePanels();drawer(false);}});
 $("demo").onclick=()=>{closePanels();drawer(false);$("prompt").value="What is a test?";$("prompt").focus();};
 $("model").onchange=loadModel;
+function guidedAnswer(prompt,hasAttachments){
+ const q=prompt.toLocaleLowerCase().trim().replace(/[!?.,]+$/u,"");
+ const tamil=/[\u0B80-\u0BFF]/u.test(q);
+ if(/^(hi|hello|hey|good morning|good evening|வணக்கம்|ஹாய்|ஹலோ)$/iu.test(q))
+   return tamil?"வணக்கம்! நான் AstraCoreNova. இந்த app-ஐப் பயன்படுத்த உதவலாம்.":("Hi! I’m AstraCoreNova. I can help you use the workspace."+ (hasAttachments?" I can see the attachment name, but I cannot read its contents.":""));
+ if(/^(what can you do|help|how do i save a chat|how do i pin a chat|how do i export a chat)$/iu.test(q)){
+   if(q.includes("pin"))return "Open Chats, choose a conversation, then open Settings → Chats and folders → Chat settings → Pin chat.";
+   if(q.includes("export"))return "Open the conversation, then choose Settings → History and data → Export current chat.";
+   if(q.includes("save"))return "This version keeps chat history in this browser. Open Chats to find it again; use Export current chat before switching devices.";
+   return "I can help with chat history, pins and exports. Try: ‘How do I pin a chat?’ Experimental model text is available separately in Settings.";
+ }
+ return tamil?"இந்தக் கேள்விக்கு உறுதியான பதில் என்கிட்ட இல்லை. Chat save, pin, export பற்றி கேட்கலாம்.":"I don’t have a reliable answer to that yet. I can help with this workspace’s history, pins and exports.";
+}
 $("run").onsubmit=e=>{
  e.preventDefault();const prompt=$("prompt").value.trim();if(!current||!prompt||prompt.length>240)return;
- const output=generate(current,prompt,prefs.length,42)||"(Model emitted a stop character.)";
+ const output=prefs.mode==="experimental"?(generate(current,prompt,prefs.length,42)||"(Model emitted a stop character.)"):guidedAnswer(prompt,picks.length>0);
  const attached=picks.map(f=>f.name);
  if(!active())newChat();
  const c=active();if(!c)return;if(!c.rows.length)c.title=prompt.slice(0,50);
  c.rows.push({role:"user",text:prompt,files:attached},{role:"assistant",text:output,files:[]});c.rows=c.rows.slice(-32);
- picks=[];$("prompt").value="";$("status").dataset.alert="false";$("status").textContent="Generated locally. Attachments were not read.";
+ picks=[];$("prompt").value="";$("status").dataset.alert="false";$("status").textContent=prefs.mode==="experimental"?"Experimental model output. Attachments were not read.":"Guided answer. Attachments were not read.";
  draw();save();
 };
 if(!active())selected=state.chats[0]?.id;draw();loadModel();

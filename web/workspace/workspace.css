@@ -67,3 +67,8 @@ aside{gap:.35rem;padding:.8rem;box-shadow:none}.mark,.welcome .mark{background:#
  .brand{gap:.35rem;padding:.18rem 0}.brand .mark{width:1.8rem;height:1.8rem;flex-shrink:0}.brand .mark .icon{width:17px;height:17px}.brand strong{font-size:.82rem;overflow-wrap:anywhere}.brand small{font-size:.57rem}
  .drawer-footer{padding-bottom:max(.4rem,env(safe-area-inset-bottom))}.footer-actions button{min-width:34px}.drawer-footer #new-chat{font-size:.82rem;gap:.21rem;padding:.36rem .5rem;min-height:40px}
 }
+
+.picker button .icon{padding:.27rem;background:#e4f1fd;color:#145d97;width:29px;height:29px;border-radius:.58rem}
+.composer{margin-bottom:max(1.35rem,calc(env(safe-area-inset-bottom,0px) + .75rem))}
+.composer textarea{min-height:46px;height:46px}
+@media(max-width:720px){.top{padding-top:max(.45rem,env(safe-area-inset-top,0px))}.composer textarea{font-size:16px}.picker{bottom:calc(100% + .45rem)}}
