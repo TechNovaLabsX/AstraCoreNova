@@ -20,6 +20,7 @@ def run(origin):
             page.goto(origin + "/web/workspace/")
             expect(page.locator("#status")).to_contain_text("INT8 ready")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert page.locator("#welcome .astra-logo img").evaluate("(im) => im.complete && im.naturalWidth>0")
             if width == 390:
                 page.evaluate("""() => {
                     const a=new Event('touchstart'), b=new Event('touchend');
@@ -38,19 +39,24 @@ def run(origin):
               const r=document.querySelector('#settings-card').getBoundingClientRect();
               return Math.abs(r.width-innerWidth)<2 && Math.abs(r.height-innerHeight)<2;
             }""")
+            assert page.evaluate("document.querySelector('#settings-search').getBoundingClientRect().bottom > innerHeight - 96")
+            assert page.locator(".settings-row svg").count() >= 10
             page.locator("#settings-search").fill("appearance")
             expect(page.get_by_text("General", exact=True)).to_be_visible()
             expect(page.get_by_text("Model and response", exact=True)).not_to_be_visible()
             page.locator("#settings-search").fill("")
             page.get_by_text("General", exact=True).click()
             page.locator("#text-size").select_option("large")
+            page.get_by_role("button", name="Back from settings").click()
             page.get_by_text("Model and response", exact=True).click()
             page.locator("#reply-length").select_option("60")
             expect(page.locator("html")).to_have_attribute("data-chat-text", "large")
+            page.get_by_role("button", name="Back from settings").click()
             page.get_by_text("Chats and folders", exact=True).click()
             page.get_by_text("Manage folders", exact=True).click()
             page.locator("#folder-name").fill("Research")
             page.get_by_role("button", name="Add", exact=True).click()
+            page.get_by_role("button", name="Back from settings").click()
             page.get_by_role("button", name="Back from settings").click()
             page.get_by_role("button", name="New chat").click()
             if width == 390:
@@ -62,6 +68,7 @@ def run(origin):
                 page.get_by_text("Chat settings", exact=True).click()
             page.locator("#move").select_option("Research")
             page.get_by_role("button", name="Pin chat", exact=True).click()
+            page.get_by_role("button", name="Back from settings").click()
             page.get_by_role("button", name="Back from settings").click()
             expect(page.locator("#pinned-group")).to_be_visible()
             if width == 390:
@@ -95,6 +102,7 @@ def run(origin):
             page.get_by_text("Chats and folders", exact=True).click()
             page.get_by_text("Chat settings", exact=True).click()
             expect(page.locator("#move")).to_have_value("Research")
+            page.get_by_role("button", name="Back from settings").click()
             page.get_by_role("button", name="Back from settings").click()
             page.get_by_role("button", name="Search chats", exact=True).click()
             page.locator("#search").fill("impossible title")

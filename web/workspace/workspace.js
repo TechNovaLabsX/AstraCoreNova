@@ -147,19 +147,39 @@ function closePanels(){
 }
 $("search-toggle").onclick=()=>panel("search");
 
+
+let settingDetail=null;
+function showSettingsDetail(key){
+ settingDetail=key;
+ const selected=key===null?null:document.querySelector('[data-setting-row="'+key+'"]');
+ $("settings-heading").textContent=selected?selected.querySelector("span").textContent:"Settings";
+ $("settings-overview").hidden=!!key;
+ $("settings-search-footer").hidden=!!key;
+ $("settings-details").hidden=!key;
+ for(const detail of document.querySelectorAll("[data-setting-detail]"))detail.hidden=detail.dataset.settingDetail!==key;
+ $("settings-card").scrollTop=0;
+}
+function filterSettings(){
+ const q=$("settings-search").value.trim().toLocaleLowerCase();let shown=0;
+ for(const row of document.querySelectorAll("[data-setting-row]")){
+  row.hidden=!!q&&!row.dataset.keywords.includes(q)&&!row.textContent.toLocaleLowerCase().includes(q);
+  if(!row.hidden)shown++;
+ }
+ for(const group of document.querySelectorAll(".settings-category"))group.hidden=!group.querySelector("button:not([hidden])");
+ $("settings-empty").hidden=shown>0;
+}
 $("settings-toggle").onclick=()=>{
  panel("settings");
- if(!$("settings-panel").hidden)$("settings-back").focus();
-};
-$("settings-back").onclick=()=>{closePanels();$("settings-toggle").focus();};
-$("settings-search").oninput=()=>{
- const q=$("settings-search").value.trim().toLowerCase();let shown=0;
- for(const group of document.querySelectorAll(".settings-group")){
-  group.hidden=!!q&&!group.dataset.keywords.includes(q)&&!group.querySelector("summary").textContent.toLowerCase().includes(q);
-  if(!group.hidden)shown++;
+ if(!$("settings-panel").hidden){
+  $("settings-search").value="";filterSettings();showSettingsDetail(null);$("settings-back").focus();
  }
- $("settings-empty").hidden=shown>0;
 };
+$("settings-back").onclick=()=>{
+ if(settingDetail){const key=settingDetail;showSettingsDetail(null);document.querySelector('[data-setting-row="'+key+'"]')?.focus();}
+ else{closePanels();$("settings-toggle").focus();}
+};
+$("settings-search").oninput=filterSettings;
+for(const row of document.querySelectorAll("[data-setting-row]"))row.onclick=()=>{showSettingsDetail(row.dataset.settingRow);$("settings-back").focus();};
 document.addEventListener("click",e=>{
  const el=e.target;
  if(!el.closest)return;

@@ -80,3 +80,16 @@ aside{gap:.35rem;padding:.8rem;box-shadow:none}.mark,.welcome .mark{background:#
 #settings-card>*{width:min(100%,40rem);margin-inline:auto}
 #settings-card .settings-title{min-height:48px}
 body:has(#settings-panel:not([hidden])){overflow:hidden}
+
+/* Grouped Settings rows with a bottom search rail and destination screens. */
+.astra-logo,.welcome .astra-logo{background:none;box-shadow:none}.astra-logo img{display:block;width:100%;height:100%;object-fit:contain}
+#settings-card{display:flex;flex-direction:column;gap:.8rem;padding-bottom:max(1rem,env(safe-area-inset-bottom,0px))}
+#settings-overview{display:grid;gap:.8rem}.settings-category{border:1px solid var(--line);background:rgba(255,255,255,.88);border-radius:1.05rem;overflow:hidden}
+.settings-row{display:flex;align-items:center;gap:.78rem;width:100%;padding:.75rem .85rem;min-height:52px;text-align:left;border:0;border-radius:0;background:transparent;color:var(--ink)}
+.settings-row:not(:last-child){border-bottom:1px solid var(--line)}.settings-row:hover{background:#edf5fd}.settings-row svg{flex-shrink:0;color:#205b86}
+.settings-row span:first-of-type{flex:1;font-weight:650}.settings-row small{color:var(--muted)}.settings-chevron{display:grid;place-items:center}.settings-chevron svg{width:16px;height:16px}
+#settings-search-footer{margin-top:auto;position:sticky;bottom:0;padding:.55rem 0 .1rem;background:linear-gradient(180deg,#f6fbff00,#f6fbff 28%)}
+.settings-search{display:flex;align-items:center;gap:.65rem;border-radius:99px;padding:.15rem .8rem;background:#fff;border:1px solid var(--line);margin:0;color:#38617c;box-shadow:0 4px 20px #316e9812}
+.settings-search input{border:0;background:transparent;width:100%;min-width:0}
+.settings-detail{max-width:100%;padding:1rem;border:1px solid var(--line);border-radius:1.05rem;background:rgba(255,255,255,.88)}
+.settings-detail .bar{padding:.4rem 0;justify-content:flex-start;border:0}.settings-detail p{color:var(--muted);font-size:.88rem}

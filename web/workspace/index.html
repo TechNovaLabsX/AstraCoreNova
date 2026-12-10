@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>AstraCoreNova Workspace</title><link rel="stylesheet" href="workspace.css"><script src="workspace.js" defer></script>
+<title>AstraCoreNova Workspace</title><link rel="icon" type="image/svg+xml" href="astra-mark.svg"><link rel="stylesheet" href="workspace.css"><script src="workspace.js" defer></script>
 <body><div class="shell">
 <aside id="sidebar" aria-label="Chats">
-  <div class="brand"><span class="mark" aria-hidden="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.5 5 4 7.5 9 9-5 1.5-7.5 4-9 9-1.5-5-4-7.5-9-9 5-1.5 7.5-4 9-9z"/><circle cx="18.8" cy="4.8" r="1"/></svg></span><div><strong>AstraCoreNova</strong><small>TECHNOVA LABS</small></div></div>
+  <div class="brand"><span class="mark astra-logo" aria-hidden="true"><img src="astra-mark.svg" alt=""></span><div><strong>AstraCoreNova</strong><small>TECHNOVA LABS</small></div></div>
 
   <button class="drawer-home iconbtn" id="drawer-home" type="button">Workspace</button>
   <label class="stack search-box" id="search-box" hidden><span class="sr">Search chats</span><input type="search" id="search" maxlength="80" placeholder="Search chats"></label>
@@ -29,7 +29,7 @@
 </header>
 
 <section id="thread" aria-label="Conversation">
-  <div id="welcome" class="welcome"><span class="mark" aria-hidden="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.5 5 4 7.5 9 9-5 1.5-7.5 4-9 9-1.5-5-4-7.5-9-9 5-1.5 7.5-4 9-9z"/><circle cx="18.8" cy="4.8" r="1"/></svg></span><h1>What would you like to explore?</h1></div>
+  <div id="welcome" class="welcome"><span class="mark astra-logo" aria-hidden="true"><img src="astra-mark.svg" alt=""></span><h1>What would you like to explore?</h1></div>
   <div id="messages" aria-live="polite"></div>
 </section>
 <form id="run" class="composer">
@@ -49,26 +49,32 @@
 </main></div><div id="settings-panel" class="settings-overlay" hidden>
   <section id="settings-card" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
     <header class="settings-title"><button id="settings-back" class="iconbtn" type="button" aria-label="Back from settings"><span aria-hidden="true">←</span></button><h2 id="settings-heading">Settings</h2></header>
-    <label class="stack settings-search"><span class="sr">Search settings</span><input id="settings-search" type="search" placeholder="Search settings"></label>
-    <details class="settings-group" data-keywords="account login sign in profile"><summary>Account <small>Guest</small></summary><p>Supabase sign-in is not live yet. Guest history stays on this browser.</p></details>
-    <details class="settings-group" data-keywords="general appearance text font theme"><summary>General</summary>
+    <div id="settings-overview">
+      <section class="settings-category" aria-label="Account"><button type="button" class="settings-row" data-setting-row="account" data-keywords="account login sign in profile"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a6 6 0 0 1 6-5h2a6 6 0 0 1 6 5v2"/></svg><span>Account</span><small>Guest</small><span class="settings-chevron"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></button></section>
+<section class="settings-category" aria-label="Preferences"><button type="button" class="settings-row" data-setting-row="general" data-keywords="general appearance text font theme"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4m8 2v4m-6 2v4"/></svg><span>General</span><span class="settings-chevron"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></button><button type="button" class="settings-row" data-setting-row="model" data-keywords="model response length limits sample"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.8 5.1 4.2 7.7 9 9-4.8 1.3-7.2 3.9-9 9-1.8-5.1-4.2-7.7-9-9 4.8-1.3 7.2-3.9 9-9z"/></svg><span>Model and response</span><span class="settings-chevron"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></button></section>
+<section class="settings-category" aria-label="Chat management"><button type="button" class="settings-row" data-setting-row="chats" data-keywords="chats folders pin organize history"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 3v-6a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8m-8 4h5"/></svg><span>Chats and folders</span><span class="settings-chevron"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></button><button type="button" class="settings-row" data-setting-row="history" data-keywords="history data storage privacy export"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4zm-1-4h18v4H3zm6 9h6"/></svg><span>History and data</span><span class="settings-chevron"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></button></section>
+      <p id="settings-empty" hidden>No settings match.</p>
+    </div>
+    <div id="settings-details" hidden><section class="settings-detail" data-setting-detail="account" hidden><p>Supabase sign-in is not live yet. Guest history stays on this browser.</p></section>
+<section class="settings-detail" data-setting-detail="general" hidden>
       <label class="stack">Chat text size<select id="text-size"><option value="normal">Standard</option><option value="large">Larger</option></select></label>
       <p>Appearance: White glass.</p>
-    </details>
-    <details class="settings-group" data-keywords="model response length limits"><summary>Model and response</summary>
+    </section>
+<section class="settings-detail" data-setting-detail="model" hidden>
       <label class="stack">Answer mode<select id="answer-mode"><option value="guided">Guided answers</option><option value="experimental">Experimental model text</option></select></label><label class="stack">Experimental response length<select id="reply-length"><option value="60">Short</option><option value="110">Standard</option><option value="160">Longer</option></select></label>
       <p>Astra Mini generates text locally and does not read images or file contents.</p>
       <button id="demo" type="button">Try a sample prompt</button>
-    </details>
-    <details class="settings-group" data-keywords="chats folders pin organize history"><summary>Chats and folders</summary>
+    </section>
+<section class="settings-detail" data-setting-detail="chats" hidden>
     <label class="stack">Folder filter <select id="filter"></select></label>
     <details><summary>Manage folders</summary><form id="folder-form" class="inline"><label for="folder-name" class="sr">New folder name</label><input id="folder-name" maxlength="32" required placeholder="Folder name"><button>Add</button></form></details>
     <details class="chat-controls"><summary>Chat settings</summary><div class="bar"><label for="move">Chat folder</label><select id="move"></select><button id="pin-chat" type="button">Pin chat</button><button id="delete-chat" type="button">Delete chat</button></div></details>
-    </details>
-    <details class="settings-group" data-keywords="history data storage privacy export"><summary>History and data</summary>
+    </section>
+<section class="settings-detail" data-setting-detail="history" hidden>
       <p>History is stored in this browser. Only attachment names are saved. No account is connected.</p>
       <button id="export-chat" type="button">Export current chat</button>
-    </details>
-    <p id="settings-empty" hidden>No settings match.</p>
+    </section></div>
+    <footer id="settings-search-footer"><label class="settings-search"><svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></svg><span class="sr">Search settings</span><input id="settings-search" type="search" placeholder="Search settings"></label></footer>
   </section>
-</div></body></html>
+</div>
+</body></html>
