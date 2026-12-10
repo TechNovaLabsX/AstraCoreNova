@@ -2,7 +2,7 @@
 
 [![Original INT8 checkpoint](https://github.com/TechNovaLabsX/AstraCoreNova/actions/workflows/int8.yml/badge.svg)](https://github.com/TechNovaLabsX/AstraCoreNova/actions/workflows/int8.yml)
 
-[Open the model lab](https://astracore-nova.vercel.app/web/)
+[Open AstraCoreNova Chat Workspace](https://astracore-nova.vercel.app/web/workspace/)
 
 A TechNova Labs experiment in building a small language model from scratch, with a browser interface for viewing generated text. This release is an **original 1,927-parameter character model**, not a large language model or a reliable general assistant. It does not use any external checkpoint, model provider, or proprietary training corpus.
 
@@ -14,7 +14,7 @@ Install Python 3.10 or later. The trainer uses the standard library.
     python -m unittest -v test_nova
     python -m http.server 8000
 
-Open `http://localhost:8000/web/`, fill the sample prompt, and generate. The browser downloads the bundled checkpoint from the same site; no prompts leave the browser. Each prompt runs independently, with no other conversation context. Browser repeats with the same prompt and seed are deterministic. The separate Python and JavaScript generators are not required to produce the same random stream.
+Open `http://localhost:8000/web/workspace/`, enter a prompt, and generate. The browser downloads the bundled checkpoint from the same site; no prompts leave the browser. Each prompt runs independently, with no other conversation context. Browser repeats with the same prompt and seed are deterministic. The separate Python and JavaScript generators are not required to produce the same random stream.
 
 For the browser checks, install Playwright and Chromium, then run `python test_web.py`.
 
@@ -33,10 +33,6 @@ The 16 training examples and four held-out examples were written for this experi
 
 The holdout contains 458 character targets. See [the saved metrics](models/metrics.json) and [trainer code](nova_train.py). This narrow result is evidence of learning on a small task, not response quality, factual accuracy, reasoning, or capability in additional languages. The generated output can be incoherent.
 
-![Desktop model lab with the actual generated output](docs/model-lab-1280.jpg)
-
-[Mobile model-lab screenshot](docs/model-lab-390.jpg)
-
 ## Status
 
 This is a tested first experiment, not the requested full LLM or a final project report. A larger original checkpoint requires a suitable licensed corpus, repeatable evaluations and appropriately scoped training compute.
@@ -51,7 +47,7 @@ The [packed INT8 checkpoint](models/astracore-nova-char-int8.json) uses symmetri
 | Held-out character perplexity, lower is better | 16.0051 | 16.0189 |
 | Top-one held-out character accuracy | 25.11% | 25.33% |
 
-These are measurements on the same 458 synthetic held-out targets. The small accuracy difference is not evidence of better conversation quality. The current browser UI remains on the original checkpoint. INT8 reduces storage; the Python benchmark decodes to floats, so this is not a claim of faster inference or lower runtime memory.
+These are measurements on the same 458 synthetic held-out targets. The small accuracy difference is not evidence of better conversation quality. The chat workspace can switch between the original and INT8 checkpoints. INT8 reduces storage; the Python benchmark decodes to floats, so this is not a claim of faster inference or lower runtime memory.
 
 Run the reproducible comparison with `python nova_quantize.py` and the codec checks with `python -m unittest -v test_quantize`. The benchmark reports the median of five passes after a warm-up; it excludes checkpoint reading and decoding. To regenerate the packed file, use `python nova_quantize.py --write`.
 
