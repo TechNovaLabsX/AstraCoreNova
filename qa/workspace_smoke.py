@@ -28,16 +28,23 @@ def run(origin):
                     document.dispatchEvent(a);document.dispatchEvent(b);
                 }""")
                 expect(page.locator("#nav")).to_have_attribute("aria-expanded", "true")
-            page.get_by_text("Settings", exact=True).click()
-            expect(page.locator(".drawer-settings")).to_contain_text("No account is connected.")
+            assert page.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
+            page.get_by_role("button", name="Settings", exact=True).click()
+            expect(page.locator("#settings-panel")).to_contain_text("No account is connected.")
+            page.get_by_role("button", name="More options", exact=True).click()
             page.get_by_text("Manage folders", exact=True).click()
             page.locator("#folder-name").fill("Research")
             page.get_by_role("button", name="Add", exact=True).click()
             page.get_by_role("button", name="New chat").click()
             if width == 390:
                 page.get_by_role("button", name="Chats", exact=True).click()
-            page.get_by_text("Chat settings", exact=True).click()
+            if not page.locator("#more-panel").is_visible():
+                page.get_by_role("button", name="More options", exact=True).click()
+            if not page.locator("#move").is_visible():
+                page.get_by_text("Chat settings", exact=True).click()
             page.locator("#move").select_option("Research")
+            page.get_by_role("button", name="Pin chat", exact=True).click()
+            expect(page.locator("#pinned-group")).to_be_visible()
             if width == 390:
                 page.get_by_role("button", name="Close chat history").click()
             page.locator("#attach summary").click()
@@ -60,8 +67,11 @@ def run(origin):
             expect(page.locator("#messages article")).to_have_count(2)
             if width == 390:
                 page.get_by_role("button", name="Chats", exact=True).click()
+            expect(page.locator("#pinned")).to_contain_text("<img src=remote>")
+            page.get_by_role("button", name="More options", exact=True).click()
             page.get_by_text("Chat settings", exact=True).click()
             expect(page.locator("#move")).to_have_value("Research")
+            page.get_by_role("button", name="Search chats", exact=True).click()
             page.locator("#search").fill("impossible title")
             expect(page.locator("#history")).to_contain_text("No chats match.")
             assert not errors and all(u.startswith(origin) for u in requests), (errors, requests)

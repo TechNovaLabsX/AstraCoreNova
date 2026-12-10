@@ -29,7 +29,7 @@ const local=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"{}")||{};}c
 let state=local(), selected=state.selected, current=null, picks=[], token=0;
 state={folders:Array.isArray(state.folders)?[...new Set(state.folders.map(x=>txt(x,32)).filter(Boolean))].slice(0,12):[],
        chats:Array.isArray(state.chats)?state.chats.filter(x=>x&&typeof x.id==="string").slice(0,24).map(x=>({
-         id:txt(x.id,60),title:txt(x.title,50)||"New chat",folder:txt(x.folder,32),
+         id:txt(x.id,60),title:txt(x.title,50)||"New chat",folder:txt(x.folder,32),pinned:x.pinned===true,
          rows:Array.isArray(x.rows)?x.rows.filter(y=>y&&["user","assistant"].includes(y.role)).slice(-32).map(y=>({
            role:y.role,text:txt(y.text,240),files:Array.isArray(y.files)?y.files.slice(0,3).map(n=>txt(n,120)):[]})):[]
        })):[]};
@@ -50,17 +50,20 @@ function draw(){
  $("filter").replaceChildren(option("All folders","*"),option("Unfiled",""), ...state.folders.map(n=>option(n,n)));
  if([...$("filter").options].some(x=>x.value===filter)) $("filter").value=filter;
  $("move").replaceChildren(option("Unfiled",""),...state.folders.map(n=>option(n,n)));
- $("move").disabled=!chat;$("delete-chat").disabled=!chat;
+ $("move").disabled=!chat;$("delete-chat").disabled=!chat;$("pin-chat").disabled=!chat;
+ $("pin-chat").textContent=chat?.pinned?"Unpin chat":"Pin chat";
  if(chat)$("move").value=chat.folder;
  $("chat-title").textContent=chat?.title??"New chat";
  const query=$("search").value.trim().toLocaleLowerCase();
- const list=$("history");list.replaceChildren();
+ const list=$("history"), pinned=$("pinned");list.replaceChildren();pinned.replaceChildren();
  for(const c of state.chats){
   if($("filter").value!=="*"&&c.folder!==$("filter").value)continue;
   if(query&&![c.title,...c.rows.map(m=>m.text)].some(s=>s.toLocaleLowerCase().includes(query)))continue;
-  const b=make("button",c.title);b.type="button";b.setAttribute("aria-current",String(c.id===selected));b.onclick=()=>select(c.id);list.append(b);
+  const b=make("button",c.title);b.type="button";b.setAttribute("aria-current",String(c.id===selected));b.onclick=()=>select(c.id);
+  (c.pinned?pinned:list).append(b);
  }
- if(!list.children.length)list.append(make("p","No chats match."));
+ $("pinned-group").hidden=!pinned.children.length;
+ if(!list.children.length)list.append(make("p",query?"No chats match.":"No recent chats."));
  $("messages").replaceChildren();
  $("welcome").hidden=!!chat?.rows.length;
  for(const m of chat?.rows??[]){
@@ -120,6 +123,22 @@ for(const id of ["camera","photos","files"]){
  };
 }
 $("new-chat").onclick=newChat;
+$("drawer-home").onclick=()=>drawer(false);
+$("pin-chat").onclick=()=>{const c=active();if(c){c.pinned=!c.pinned;draw();save();}};
+function panel(name){
+ const ids={search:"search-box",more:"more-panel",settings:"settings-panel"};
+ const target=$(ids[name]);
+ const show=target.hidden;
+ for(const [key,id] of Object.entries(ids)){
+   const open=show&&key===name;$(id).hidden=!open;
+   $(key+"-toggle").setAttribute("aria-expanded",String(open));
+ }
+ if(name==="search"&&show)$("search").focus();
+ if($("search-box").hidden&&$("search").value){$("search").value="";draw();}
+}
+$("search-toggle").onclick=()=>panel("search");
+$("more-toggle").onclick=()=>panel("more");
+$("settings-toggle").onclick=()=>panel("settings");
 $("search").oninput=draw;$("filter").onchange=draw;
 $("move").onchange=()=>{const c=active();if(c){c.folder=$("move").value;draw();save();}};
 $("folder-form").onsubmit=e=>{

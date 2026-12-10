@@ -5,14 +5,27 @@
 <body><div class="shell">
 <aside id="sidebar" aria-label="Chats">
   <div class="brand"><span class="mark" aria-hidden="true"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1.5 5 4 7.5 9 9-5 1.5-7.5 4-9 9-1.5-5-4-7.5-9-9 5-1.5 7.5-4 9-9z"/><circle cx="18.8" cy="4.8" r="1"/></svg></span><div><strong>AstraCoreNova</strong><small>TECHNOVA LABS</small></div></div>
-  <button id="new-chat" type="button" class="iconbtn wide"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> New chat</button>
-  <label class="stack">Search chats <input type="search" id="search" maxlength="80" placeholder="Find a conversation"></label>
-  <label class="stack">Folder filter <select id="filter"></select></label>
-  <details><summary>Manage folders</summary><form id="folder-form" class="inline"><label for="folder-name" class="sr">New folder name</label><input id="folder-name" maxlength="32" required placeholder="Folder name"><button>Add</button></form></details>
-  <nav id="history" aria-label="Recent chats"></nav>
-  <details class="chat-controls"><summary>Chat settings</summary><div class="bar"><label for="move"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg> Chat folder</label><select id="move"></select><button id="delete-chat" type="button" class="iconbtn"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></svg> Delete chat</button></div></details>
-  <details class="model-info"><summary>About this local model</summary><p>Astra Mini generates one prompt at a time. It does not read images or file contents.</p><button id="demo" type="button">Try a sample prompt</button></details>
-  <details class="drawer-settings"><summary>Settings</summary><p>History is stored in this browser. Only attachment names are kept. No account is connected.</p></details>
+
+  <button class="drawer-home iconbtn" id="drawer-home" type="button">Workspace</button>
+  <label class="stack search-box" id="search-box" hidden><span class="sr">Search chats</span><input type="search" id="search" maxlength="80" placeholder="Search chats"></label>
+  <div class="drawer-scroll">
+    <section id="pinned-group" aria-labelledby="pinned-heading" hidden><h2 id="pinned-heading">Pinned</h2><nav id="pinned" aria-label="Pinned chats"></nav></section>
+    <section aria-labelledby="chat-heading"><h2 id="chat-heading">Chats</h2><nav id="history" aria-label="Recent chats"></nav></section>
+  </div>
+  <div class="drawer-panel" id="more-panel" hidden>
+    <label class="stack">Folder filter <select id="filter"></select></label>
+    <details><summary>Manage folders</summary><form id="folder-form" class="inline"><label for="folder-name" class="sr">New folder name</label><input id="folder-name" maxlength="32" required placeholder="Folder name"><button>Add</button></form></details>
+    <details class="chat-controls"><summary>Chat settings</summary><div class="bar"><label for="move">Chat folder</label><select id="move"></select><button id="pin-chat" type="button">Pin chat</button><button id="delete-chat" type="button">Delete chat</button></div></details>
+  </div>
+  <div class="drawer-panel" id="settings-panel" hidden><strong>Settings</strong><p>History is stored in this browser. Only attachment names are saved. No account is connected.</p><p>Astra Mini generates text locally and does not read images or file contents.</p><button id="demo" type="button">Try a sample prompt</button></div>
+  <footer class="drawer-footer">
+    <button id="new-chat" type="button" class="iconbtn primary" aria-label="New chat"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>New</span></button>
+    <div class="footer-actions">
+      <button id="search-toggle" type="button" class="iconbtn" aria-label="Search chats" aria-controls="search-box" aria-expanded="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5"/></svg></button>
+      <button id="more-toggle" type="button" class="iconbtn" aria-label="More options" aria-controls="more-panel" aria-expanded="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+      <button id="settings-toggle" type="button" class="iconbtn" aria-label="Settings" aria-controls="settings-panel" aria-expanded="false"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.5 5.5l2 2m9 9 2 2m0-13-2 2m-9 9-2 2"/></svg></button>
+    </div>
+  </footer>
 </aside>
 <button id="drawer-close" type="button" aria-label="Close chat history" hidden></button>
 <main id="main">
