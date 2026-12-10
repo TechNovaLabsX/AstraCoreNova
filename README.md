@@ -38,3 +38,17 @@ The holdout contains 458 character targets. See [the saved metrics](models/metri
 ## Status
 
 This is a tested first experiment, not the requested full LLM or a final project report. A larger original checkpoint requires a suitable licensed corpus, repeatable evaluations and appropriately scoped training compute.
+
+## INT8 checkpoint experiment
+
+The [packed INT8 checkpoint](models/astracore-nova-char-int8.json) uses symmetric signed bytes and a separate scale for each embedding/output row, plus one scale for the bias. It is derived only from the original trained checkpoint; no retraining or external model was used.
+
+| Measure | Original checkpoint | INT8 storage |
+|---|---:|---:|
+| JSON file bytes, including metadata | 39,080 | 6,905 |
+| Held-out character perplexity, lower is better | 16.0051 | 16.0189 |
+| Top-one held-out character accuracy | 25.11% | 25.33% |
+
+These are measurements on the same 458 synthetic held-out targets. The small accuracy difference is not evidence of better conversation quality. The current browser UI remains on the original checkpoint. INT8 reduces storage; the Python benchmark decodes to floats, so this is not a claim of faster inference or lower runtime memory.
+
+Run the reproducible comparison with `python nova_quantize.py` and the codec checks with `python -m unittest -v test_quantize`. The benchmark reports the median of five passes after a warm-up; it excludes checkpoint reading and decoding. To regenerate the packed file, use `python nova_quantize.py --write`.
