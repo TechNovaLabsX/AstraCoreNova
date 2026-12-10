@@ -36,13 +36,13 @@ state={folders:Array.isArray(state.folders)?[...new Set(state.folders.map(x=>txt
 const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({...state,selected}));}catch{/* The session remains available in this tab. */}};
 const active=()=>state.chats.find(x=>x.id===selected);
 function newChat(){
- if(state.chats.length>=24){$("status").textContent="24 chats are saved. Delete one before starting another.";return;}
+ if(state.chats.length>=24){$("status").dataset.alert="true";$("status").textContent="24 chats are saved. Delete one before starting another.";return;}
  const id=globalThis.crypto?.randomUUID?.()??String(Date.now())+Math.random();
  state.chats.unshift({id,title:"New chat",folder:"",rows:[]});select(id);
 }
 function select(id){
  selected=id;picks=[];$("prompt").value="";draw();save();
- $("sidebar").classList.remove("open");$("nav").setAttribute("aria-expanded","false");
+ drawer(false);
 }
 function option(label,value){const o=make("option",label);o.value=value;return o;}
 function draw(){
@@ -97,14 +97,14 @@ function restorePacked(d){
 }
 async function loadModel(){
  const mode=$("model").value, request=++token;current=null;$("generate").disabled=true;
- $("status").textContent="Loading "+names[mode]+"…";
+ $("status").dataset.alert="false";$("status").textContent="Loading "+names[mode]+"…";
  try{
   const response=await fetch(MODELS[mode]);
   if(!response.ok)throw Error("Unavailable");
   const parsed=await response.json(), m=mode==="int8"?restorePacked(parsed):modelFrom(parsed);
   if(request!==token)return;
   current=m;$("generate").disabled=false;$("status").textContent=names[mode]+" ready · local text generation.";
- }catch{if(request===token)$("status").textContent="Checkpoint unavailable. Serve the project root, or try the other model.";}
+ }catch{if(request===token){$("status").dataset.alert="true";$("status").textContent="Checkpoint unavailable. Serve the project root, or try the other model.";}}
 }
 for(const button of document.querySelectorAll("[data-picker]")){
  button.onclick=()=>{const input=$(button.dataset.picker);input.value="";input.click();$("attach").open=false;};
@@ -131,9 +131,28 @@ $("delete-chat").onclick=()=>{
  if(!active()||!window.confirm("Delete this chat from this browser?"))return;
  state.chats=state.chats.filter(x=>x.id!==selected);select(state.chats[0]?.id);
 };
-$("nav").onclick=()=>{
- $("nav").setAttribute("aria-expanded",String($("sidebar").classList.toggle("open")));
-};
+function drawer(open){
+ $("sidebar").classList.toggle("open",open);
+ $("nav").setAttribute("aria-expanded",String(open));
+ $("drawer-close").hidden=!open;
+}
+$("nav").onclick=()=>drawer(!$("sidebar").classList.contains("open"));
+$("drawer-close").onclick=()=>drawer(false);
+let touch=null;
+document.addEventListener("touchstart",e=>{
+ touch=null;
+ if(window.innerWidth>720||e.touches.length!==1)return;
+ const t=e.touches[0], open=$("sidebar").classList.contains("open");
+ if(open||t.clientX<=24)touch={x:t.clientX,y:t.clientY,open};
+},{passive:true});
+document.addEventListener("touchend",e=>{
+ if(!touch||!e.changedTouches.length)return;
+ const t=e.changedTouches[0], dx=t.clientX-touch.x, dy=t.clientY-touch.y;
+ if(Math.abs(dy)<45&&((!touch.open&&dx>72)||(touch.open&&dx< -72)))drawer(!touch.open);
+ touch=null;
+},{passive:true});
+document.addEventListener("touchcancel",()=>{touch=null;},{passive:true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")drawer(false);});
 $("demo").onclick=()=>{$("prompt").value="What is a test?";$("prompt").focus();};
 $("model").onchange=loadModel;
 $("run").onsubmit=e=>{
@@ -143,7 +162,7 @@ $("run").onsubmit=e=>{
  if(!active())newChat();
  const c=active();if(!c)return;if(!c.rows.length)c.title=prompt.slice(0,50);
  c.rows.push({role:"user",text:prompt,files:attached},{role:"assistant",text:output,files:[]});c.rows=c.rows.slice(-32);
- picks=[];$("prompt").value="";$("status").textContent="Generated locally. Attachments were not read.";
+ picks=[];$("prompt").value="";$("status").dataset.alert="false";$("status").textContent="Generated locally. Attachments were not read.";
  draw();save();
 };
 if(!active())selected=state.chats[0]?.id;draw();loadModel();
