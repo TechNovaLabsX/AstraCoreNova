@@ -46,7 +46,7 @@ function select(id){
 }
 function option(label,value){const o=make("option",label);o.value=value;return o;}
 function draw(){
- const chat=active(), filter=$("filter").value;
+ const chat=active(), filter=$("filter").options.length?$("filter").value:"*";
  $("filter").replaceChildren(option("All folders","*"),option("Unfiled",""), ...state.folders.map(n=>option(n,n)));
  if([...$("filter").options].some(x=>x.value===filter)) $("filter").value=filter;
  $("move").replaceChildren(option("Unfiled",""),...state.folders.map(n=>option(n,n)));
