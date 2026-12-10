@@ -1,0 +1,6 @@
+[
+ {"prompt":"What does a heading do?","reply":"A heading introduces a section and helps a reader navigate the page."},
+ {"prompt":"How can I review a lesson?","reply":"Read the notes, close them, and explain the main point in your own words."},
+ {"prompt":"Why check a restore?","reply":"A restore check shows whether the separate copy can be opened when needed."},
+ {"prompt":"How can I inspect a bug?","reply":"Start with a small example. Measure the actual result and compare it with the expected result."}
+]

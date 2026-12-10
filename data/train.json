@@ -1,0 +1,18 @@
+[
+ {"prompt":"What is HTML?","reply":"HTML gives a web page its structure. Use meaningful headings and labels."},
+ {"prompt":"What is CSS?","reply":"CSS controls the layout and appearance of a page. Start with readable text and spacing."},
+ {"prompt":"What is a variable?","reply":"A variable names a value that a program can use or update."},
+ {"prompt":"What is a loop?","reply":"A loop repeats work. A loop can visit each item in a list."},
+ {"prompt":"What is a test?","reply":"A test compares an actual result with an expected result."},
+ {"prompt":"How do I study?","reply":"Choose one topic, make a short note, then try to recall it without looking."},
+ {"prompt":"What is a list?","reply":"A list holds items in order. You can read the items one by one."},
+ {"prompt":"What is a function?","reply":"A function groups a task behind a name. It can take inputs and return an output."},
+ {"prompt":"What is a database?","reply":"A database stores organized information for later retrieval."},
+ {"prompt":"What is a browser?","reply":"A browser opens and displays pages. It also runs web application code."},
+ {"prompt":"What is a backup?","reply":"A backup is a separate copy. Check that you can restore it before you rely on it."},
+ {"prompt":"What is a file?","reply":"A file is data stored under a name. Its format tells a program how to read it."},
+ {"prompt":"How do I debug a list?","reply":"Start with a small example. Compare each observed step with the expected result."},
+ {"prompt":"What is a pixel?","reply":"A pixel is one small picture element. Many pixels form an image."},
+ {"prompt":"What is a folder?","reply":"A folder groups files or other folders and makes them easier to find."},
+ {"prompt":"What is bandwidth?","reply":"Bandwidth describes a connection's capacity to carry data over time."}
+]

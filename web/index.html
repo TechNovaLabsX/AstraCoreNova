@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>AstraCoreNova | Local model lab</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head><body><main>
+<header><p class="eyebrow">TECHNOVA LABS · MODEL LAB</p><h1>AstraCoreNova</h1><p>A small original model, trained from scratch. Run it in your browser to see what character-level generation can and cannot do.</p><p class="notice"><strong>Research demo, not an assistant.</strong> The 1,927-parameter model only learned from 16 small authored exchanges. Expect fragments, errors and repetition. Do not rely on its output.</p></header>
+<div class="layout"><section><h2>Try the model</h2><form id="run">
+<label>Prompt <textarea id="prompt" maxlength="240" rows="3" required placeholder="What is a test?"></textarea></label>
+<label>Random seed <input id="seed" type="number" value="42" min="0" max="2147483647" required></label>
+<label>Output length <input id="length" type="range" value="100" min="10" max="180"><output id="length-val">100</output> characters</label>
+<div class="actions"><button id="generate" disabled>Generate</button><button id="demo" type="button">Fill sample</button><button id="clear" type="button">Clear</button></div>
+</form><p id="status" role="status">Loading the local checkpoint…</p></section>
+<section><h2>Generated output</h2><p>Each prompt is run independently, not a long-memory conversation. Nothing you type is sent to a server.</p><div id="messages" aria-live="polite"></div></section></div>
+<section class="data"><h2>Training measurements</h2><p id="metrics">Loading measured results…</p><p>Character-level perplexity on a four-example holdout is a narrow prediction measurement. It does not measure helpfulness, factuality or reasoning.</p></section></main></body></html>

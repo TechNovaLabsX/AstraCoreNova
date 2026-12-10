@@ -1,0 +1,28 @@
+{
+  "format": "v1",
+  "seed": 19,
+  "updates": 9000,
+  "training_records": 16,
+  "holdout_records": 4,
+  "parameters": 1927,
+  "context_characters": 16,
+  "uniform_perplexity": 47,
+  "holdout_untrained": {
+    "nll": 3.84834,
+    "perplexity": 46.9151,
+    "top1_accuracy": 0.0459,
+    "characters": 458
+  },
+  "training_trained": {
+    "nll": 2.40455,
+    "perplexity": 11.0735,
+    "top1_accuracy": 0.3269,
+    "characters": 1609
+  },
+  "holdout_trained": {
+    "nll": 2.77291,
+    "perplexity": 16.0051,
+    "top1_accuracy": 0.2511,
+    "characters": 458
+  }
+}
