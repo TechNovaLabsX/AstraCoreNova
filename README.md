@@ -1,5 +1,7 @@
 # AstraCoreNova
 
+[![Original INT8 checkpoint](https://github.com/TechNovaLabsX/AstraCoreNova/actions/workflows/int8.yml/badge.svg)](https://github.com/TechNovaLabsX/AstraCoreNova/actions/workflows/int8.yml)
+
 [Open the model lab](https://astracore-nova.vercel.app/web/)
 
 A TechNova Labs experiment in building a small language model from scratch, with a browser interface for viewing generated text. This release is an **original 1,927-parameter character model**, not a large language model or a reliable general assistant. It does not use any external checkpoint, model provider, or proprietary training corpus.
@@ -52,3 +54,11 @@ The [packed INT8 checkpoint](models/astracore-nova-char-int8.json) uses symmetri
 These are measurements on the same 458 synthetic held-out targets. The small accuracy difference is not evidence of better conversation quality. The current browser UI remains on the original checkpoint. INT8 reduces storage; the Python benchmark decodes to floats, so this is not a claim of faster inference or lower runtime memory.
 
 Run the reproducible comparison with `python nova_quantize.py` and the codec checks with `python -m unittest -v test_quantize`. The benchmark reports the median of five passes after a warm-up; it excludes checkpoint reading and decoding. To regenerate the packed file, use `python nova_quantize.py --write`.
+
+## Chat workspace
+
+From the checkout, run `python -m http.server 8000` and open `http://localhost:8000/web/workspace/`. This workspace has local chat history, search, named folders, and a switch between the original and INT8 variants. Both are the same tiny original character model; the conversation history is shown for review and is not fed into subsequent prompts.
+
+The attachment picker offers Camera, Photos, and Files. Camera behavior depends on browser/device support. File content is not read, uploaded, stored, or passed to the text model. Up to three attachment names can be visible in a chat. Chats and folder names are stored only in the current browser. Delete a chat before sharing that browser with others.
+
+The existing model lab route remains available. The workspace is an experimental view, not a claim of ChatGPT feature or model parity.
