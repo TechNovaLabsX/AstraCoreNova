@@ -20,7 +20,10 @@ def run(origin):
             page.goto(origin + "/web/workspace/")
             expect(page.locator("#status")).to_contain_text("INT8 ready")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-            assert page.locator("#welcome .astra-logo img").evaluate("(im) => im.complete && im.naturalWidth>0")
+            logo = page.get_by_role("img", name="AstraCoreNova by TechNova Labs")
+            expect(logo).to_be_visible()
+            expect(logo).to_have_attribute("src", "astracorenova-logo.png")
+            assert logo.evaluate("(im) => im.complete && im.naturalWidth === 1024")
             if width == 390:
                 page.evaluate("""() => {
                     const a=new Event('touchstart'), b=new Event('touchend');
