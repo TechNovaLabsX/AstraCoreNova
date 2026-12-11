@@ -6,11 +6,17 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Build;
+import android.os.SystemClock;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.view.View;
+import android.view.Gravity;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Button;
 import android.webkit.CookieManager;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,20 +25,38 @@ import android.webkit.WebResourceError;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 import java.util.ArrayList;
 
 public final class MainActivity extends Activity {
     private static final String HOST = "astracore-nova.vercel.app";
-    private static final String APP = "https://" + HOST + "/web/workspace/";
+    private static final String APP = "https://" + HOST + "/web/workspace/launch.html";
     private static final int FILE_REQUEST = 41;
     private WebView web;
+    private LinearLayout launch;
+    private TextView launchNote;
+    private Button retry;
+    private long openedAt;
+    private boolean entryFailed;
+    private void loadEntry() {
+        entryFailed = false;
+        openedAt = SystemClock.uptimeMillis();
+        launch.setVisibility(View.VISIBLE);
+        retry.setVisibility(View.GONE);
+        launchNote.setText("");
+        web.loadUrl(APP);
+    }
+    private void unavailable() {
+        entryFailed = true;
+        launch.setVisibility(View.VISIBLE);
+        launchNote.setText("Could not open sign-in. Check your connection and try again.");
+        retry.setVisibility(View.VISIBLE);
+    }
     private ValueCallback<Uri[]> selected;
     private static boolean allowed(Uri uri) {
         if (uri == null || !"https".equals(uri.getScheme()) || !HOST.equals(uri.getHost())
                 || uri.getUserInfo() != null || (uri.getPort() != -1 && uri.getPort() != 443)) return false;
         String path = uri.getPath();
-        return "/web/workspace/".equals(path) || "/web/workspace/index.html".equals(path);
+        return "/web/workspace/launch.html".equals(path) && uri.getQuery() == null;
     }
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -40,6 +64,28 @@ public final class MainActivity extends Activity {
         FrameLayout shell = new FrameLayout(this);
         shell.setBackgroundColor(Color.WHITE);
         shell.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        launch = new LinearLayout(this);
+        launch.setOrientation(LinearLayout.VERTICAL);
+        launch.setGravity(Gravity.CENTER);
+        launch.setBackgroundColor(Color.WHITE);
+        launch.setClickable(true);
+        int gutter = Math.round(20f * getResources().getDisplayMetrics().density);
+        int artwork = Math.round(242f * getResources().getDisplayMetrics().density);
+        ImageView logo = new ImageView(this);
+        int logoId = getResources().getIdentifier("astracorenova_splash", "drawable", getPackageName());
+        logo.setImageResource(logoId);
+        logo.setContentDescription("AstraCoreNova by TechNova Labs");
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        launch.addView(logo, new LinearLayout.LayoutParams(artwork, artwork));
+        launchNote = new TextView(this);
+        launchNote.setGravity(Gravity.CENTER);
+        launchNote.setPadding(gutter, 0, gutter, 0);
+        launch.addView(launchNote, new LinearLayout.LayoutParams(-1, -2));
+        retry = new Button(this);
+        retry.setText("Retry sign-in");
+        retry.setOnClickListener(v -> loadEntry());
+        launch.addView(retry);
+        shell.addView(launch, new FrameLayout.LayoutParams(-1, -1));
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             shell.setOnApplyWindowInsetsListener((v, windowInsets) -> {
@@ -70,8 +116,18 @@ public final class MainActivity extends Activity {
                 return !allowed(request.getUrl());
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
-                if (request.isForMainFrame())
-                    Toast.makeText(MainActivity.this, "Couldn't open AstraCoreNova. Check your connection.", Toast.LENGTH_LONG).show();
+                if (request.isForMainFrame()) unavailable();
+            }
+            @Override public void onReceivedHttpError(WebView view, WebResourceRequest request, android.webkit.WebResourceResponse error) {
+                if (request.isForMainFrame()) unavailable();
+            }
+            @Override public void onPageCommitVisible(WebView view, String url) {
+                if (!allowed(Uri.parse(url))) return;
+                long launchId = openedAt;
+                launch.postDelayed(() -> {
+                    if (!entryFailed && launchId == openedAt && !isFinishing())
+                        launch.setVisibility(View.GONE);
+                }, Math.max(0L, 700 - (SystemClock.uptimeMillis() - launchId)));
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -91,7 +147,7 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl(APP);
+        loadEntry();
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);

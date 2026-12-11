@@ -1,0 +1,32 @@
+name: Android staged launch build
+on:
+  push:
+    branches: [android-login-preview]
+    paths: ['android/**','.github/workflows/android-staged-launch.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Compile and inspect the staged preview APK
+        run: |
+          bash android/build.sh
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?}}"
+          tools="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n1)"
+          "$tools/aapt2" dump resources android/out/AstraCoreNova-preview.apk > "$RUNNER_TEMP/resources.txt"
+          grep -F 'drawable/astracorenova_splash' "$RUNNER_TEMP/resources.txt"
+          unzip -p android/out/AstraCoreNova-preview.apk classes.dex > "$RUNNER_TEMP/classes.dex"
+          grep -aFq '/web/workspace/launch.html' "$RUNNER_TEMP/classes.dex"
+          ( cd android/out && sha256sum -c SHA256SUMS.txt )
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: AstraCoreNova-Android-0.3-staged-do-not-release
+          path: |
+            android/out/AstraCoreNova-preview.apk
+            android/out/SHA256SUMS.txt
+          if-no-files-found: error
