@@ -39,11 +39,12 @@
     <details id="attach"><summary aria-label="Add attachment"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> <span class="sr">Attach</span></summary>
      <div class="picker"><button type="button" class="iconbtn" data-picker="camera"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.2"/><path d="M17 9h.1"/></svg> Camera</button><button type="button" class="iconbtn" data-picker="photos"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="9" cy="9.5" r="1.4"/><path d="m4 16 4-3 3 2 3-4 6 5"/></svg> Photos</button><button type="button" class="iconbtn" data-picker="files"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M8 12h8m-8 3h5"/></svg> Files</button></div>
     </details>
-    <button id="generate" class="iconbtn primary" disabled><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5m-6 6 6-6 6 6"/></svg> <span class="sr">Send</span></button>
+    <button id="generate" class="iconbtn primary"><svg class="icon" width="20" height="20" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5m-6 6 6-6 6 6"/></svg> <span class="sr">Send</span></button>
   </div>
   <input id="camera" type="file" accept="image/*" capture="environment" hidden>
   <input id="photos" type="file" accept="image/*" multiple hidden>
   <input id="files" type="file" multiple hidden>
+  <p id="compose-mode" class="quiet-status" hidden>Next send: experimental text sample, not a reliable answer.</p>
   <p id="status" role="status" class="quiet-status">Loading the local checkpoint…</p>
 </form>
 </main></div><div id="settings-panel" class="settings-overlay" hidden>
@@ -61,8 +62,8 @@
       <p>Appearance: White glass.</p>
     </section>
 <section class="settings-detail" data-setting-detail="model" hidden>
-      <label class="stack">Answer mode<select id="answer-mode"><option value="guided">Guided answers</option><option value="experimental">Experimental model text</option></select></label><label class="stack">Experimental response length<select id="reply-length"><option value="60">Short</option><option value="110">Standard</option><option value="160">Longer</option></select></label>
-      <p>Astra Mini generates text locally and does not read images or file contents.</p>
+      <label class="stack">Answer mode<select id="answer-mode"><option value="guided">Guided answers</option><option value="experimental">Experimental sample (one send)</option></select></label><label class="stack">Experimental response length<select id="reply-length"><option value="60">Short</option><option value="110">Standard</option><option value="160">Longer</option></select></label>
+      <p>Guided answers work without a model. Experimental samples may be nonsensical and return to Guided after one send or a reload. Neither mode reads attachment contents.</p>
       <button id="demo" type="button">Try a sample prompt</button>
     </section>
 <section class="settings-detail" data-setting-detail="chats" hidden>

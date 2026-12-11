@@ -29,14 +29,14 @@ const local=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"{}")||{};}c
 let state=local(), selected=state.selected, current=null, picks=[], token=0;
 let prefs={size:state.prefs?.size==="large"?"large":"normal",
            length:[60,110,160].includes(state.prefs?.length)?state.prefs.length:110,
-           mode:state.prefs?.mode==="experimental"?"experimental":"guided"};
+           mode:"guided"};
 state={folders:Array.isArray(state.folders)?[...new Set(state.folders.map(x=>txt(x,32)).filter(Boolean))].slice(0,12):[],
        chats:Array.isArray(state.chats)?state.chats.filter(x=>x&&typeof x.id==="string").slice(0,24).map(x=>({
          id:txt(x.id,60),title:txt(x.title,50)||"New chat",folder:txt(x.folder,32),pinned:x.pinned===true,
          rows:Array.isArray(x.rows)?x.rows.filter(y=>y&&["user","assistant"].includes(y.role)).slice(-32).map(y=>({
-           role:y.role,text:txt(y.text,240),files:Array.isArray(y.files)?y.files.slice(0,3).map(n=>txt(n,120)):[]})):[]
+           role:y.role,text:txt(y.text,240),...(y.role==="assistant"&&y.mode==="experimental"?{mode:"experimental"}:{}),files:Array.isArray(y.files)?y.files.slice(0,3).map(n=>txt(n,120)):[]})):[]
        })):[]};
-const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({...state,selected,prefs}));}catch{/* The session remains available in this tab. */}};
+const save=()=>{try{localStorage.setItem(STORE,JSON.stringify({...state,selected,prefs:{size:prefs.size,length:prefs.length}}));}catch{/* The session remains available in this tab. */}};
 const active=()=>state.chats.find(x=>x.id===selected);
 function newChat(){
  if(state.chats.length>=24){$("status").dataset.alert="true";$("status").textContent="24 chats are saved. Delete one before starting another.";return;}
@@ -71,7 +71,7 @@ function draw(){
  $("welcome").hidden=!!chat?.rows.length;
  for(const m of chat?.rows??[]){
   const card=make("article");card.className=m.role;
-  card.append(make("strong",m.role==="user"?"You":"AstraCoreNova"),make("span",m.text));
+  card.append(make("strong",m.role==="user"?"You":m.mode==="experimental"?"AstraCoreNova · Experimental sample (not an answer)":"AstraCoreNova"),make("span",m.text));
   if(m.files?.length)card.append(make("p","Local attachment names: "+m.files.join(", ")));
   $("messages").append(card);
  }
@@ -102,15 +102,15 @@ function restorePacked(d){
   weights:d.weights.map(r=>unpack(r,d.dim)),bias:unpack(d.bias,d.alphabet.length)});
 }
 async function loadModel(){
- const mode=$("model").value, request=++token;current=null;$("generate").disabled=true;
+ const mode=$("model").value, request=++token;current=null;syncSend();
  $("status").dataset.alert="false";$("status").textContent="Loading "+names[mode]+"…";
  try{
   const response=await fetch(MODELS[mode]);
   if(!response.ok)throw Error("Unavailable");
   const parsed=await response.json(), m=mode==="int8"?restorePacked(parsed):modelFrom(parsed);
   if(request!==token)return;
-  current=m;$("generate").disabled=false;$("status").textContent=names[mode]+" ready · local text generation.";
- }catch{if(request===token){$("status").dataset.alert="true";$("status").textContent="Checkpoint unavailable. Serve the project root, or try the other model.";}}
+  current=m;syncSend();$("status").textContent=names[mode]+" ready · local text generation.";
+ }catch{if(request===token){$("status").dataset.alert="true";$("status").textContent="Checkpoint unavailable. Guided answers still work. Switch to Guided or try the other model.";}}
 }
 for(const button of document.querySelectorAll("[data-picker]")){
  button.onclick=()=>{const input=$(button.dataset.picker);input.value="";input.click();$("attach").open=false;};
@@ -187,7 +187,13 @@ document.addEventListener("click",e=>{
  if(!el.closest("#search-box,#settings-card,#search-toggle,#settings-toggle"))closePanels();
  if($("sidebar").classList.contains("open")&&!el.closest("#sidebar,#nav,#settings-panel"))drawer(false);
 });
+function syncSend(){
+ const exp=prefs.mode==="experimental";
+ $("generate").disabled=exp&&!current;
+ $("compose-mode").hidden=!exp;
+}
 function applyPrefs(){
+ syncSend();
  document.documentElement.dataset.chatText=prefs.size;
  $("text-size").value=prefs.size;$("reply-length").value=String(prefs.length);$("answer-mode").value=prefs.mode;
 }
@@ -263,13 +269,16 @@ function guidedAnswer(prompt,hasAttachments){
  return tamil?"இந்தக் கேள்விக்கு உறுதியான பதில் என்கிட்ட இல்லை. Chat save, pin, export பற்றி கேட்கலாம்.":"I don’t have a reliable answer to that yet. I can help with this workspace’s history, pins and exports.";
 }
 $("run").onsubmit=e=>{
- e.preventDefault();const prompt=$("prompt").value.trim();if(!current||!prompt||prompt.length>240)return;
- const output=prefs.mode==="experimental"?(generate(current,prompt,prefs.length,42)||"(Model emitted a stop character.)"):guidedAnswer(prompt,picks.length>0);
+ e.preventDefault();const prompt=$("prompt").value.trim();if(!prompt||prompt.length>240)return;
+ const experimental=prefs.mode==="experimental";
+ if(experimental&&!current)return;
+ const output=experimental?(generate(current,prompt,prefs.length,42)||"(Model emitted a stop character.)"):guidedAnswer(prompt,picks.length>0);
  const attached=picks.map(f=>f.name);
  if(!active())newChat();
  const c=active();if(!c)return;if(!c.rows.length)c.title=prompt.slice(0,50);
- c.rows.push({role:"user",text:prompt,files:attached},{role:"assistant",text:output,files:[]});c.rows=c.rows.slice(-32);
- picks=[];$("prompt").value="";$("status").dataset.alert="false";$("status").textContent=prefs.mode==="experimental"?"Experimental model output. Attachments were not read.":"Guided answer. Attachments were not read.";
+ c.rows.push({role:"user",text:prompt,files:attached},{role:"assistant",text:output,files:[],...(experimental?{mode:"experimental"}:{})});c.rows=c.rows.slice(-32);
+ picks=[];$("prompt").value="";$("status").dataset.alert="false";$("status").textContent=experimental?"Experimental sample generated. Next send uses Guided answers.":"Guided answer. Attachments were not read.";
+ if(experimental){prefs.mode="guided";applyPrefs();}
  draw();save();
 };
 if(!active())selected=state.chats[0]?.id;draw();loadModel();
