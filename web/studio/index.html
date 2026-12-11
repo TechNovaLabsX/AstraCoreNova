@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create and download flowcharts and short animated diagrams in your browser.">
+  <title>AstraCoreNova · Flowchart Studio</title>
+  <link rel="icon" href="../workspace/astra-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="studio.css"><script src="studio.js" defer></script>
+</head>
+<body>
+<header class="site-header"><a class="home" href="../about/">TechNova Labs / AstraCoreNova</a><a href="../workspace/">Open chat</a></header>
+<main>
+  <div class="intro"><p class="eyebrow">ASTRACORENOVA TOOLS</p><h1>Flowchart Studio</h1>
+  <p class="lede">Turn your steps into a flowchart, then download a PNG image or a short animated video. It stays in this browser. This is a diagram tool, not an AI image or video model.</p></div>
+  <div class="studio-grid">
+    <section class="form-card" aria-labelledby="steps-title">
+      <h2 id="steps-title">Write your steps</h2>
+      <form id="diagram-form">
+        <label for="diagram-title">Diagram title</label>
+        <input id="diagram-title" required maxlength="80" value="AstraCoreNova demo">
+        <label for="diagram-steps">Steps, one per line</label>
+        <textarea id="diagram-steps" aria-describedby="steps-help" required rows="8" maxlength="1000">Open the project page
+Launch the guest chat
+Ask a guided question
+Read the answer</textarea>
+        <p id="steps-help" class="sub">Use 2–8 steps in Tamil or English. Keep each step under 60 characters.</p>
+        <label for="di-color">Accent color</label>
+        <select id="di-color"><option value="blue">Ocean blue</option><option value="green">Forest green</option><option value="violet">Violet</option></select>
+        <button class="primary" type="submit">Update diagram</button>
+      </form>
+      <div class="exports"><button type="button" id="png">Download PNG</button><button type="button" id="video">Download animated video</button></div>
+      <p id="feedback" role="status" aria-live="polite"></p>
+    </section>
+    <section class="preview" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">Preview</h2>
+      <canvas id="diagram" width="800" height="900" role="img" aria-label="Flowchart preview"></canvas>
+      <details><summary>Read the diagram as text</summary><ol id="text-steps"></ol></details>
+    </section>
+  </div>
+</main>
+<footer>TechNova Labs · AstraCoreNova</footer>
+</body></html>

@@ -22,6 +22,10 @@ AstraCoreNova is a browser-based chat workspace and an independent small-model r
 | :--- | :--- |
 | ![AstraCoreNova guest chat workspace](docs/screenshots/workspace-current-desktop.jpg) | ![AstraCoreNova full-screen settings on mobile](docs/screenshots/workspace-current-settings.jpg) |
 
+## Flowchart Studio
+
+[Open Flowchart Studio](https://astracore-nova.vercel.app/web/studio/) to turn two to eight Tamil or English step labels into a diagram. Export a PNG image or, where supported, a short animated diagram video. The browser draws the labels you enter; this is not a generative media model. No input is uploaded.
+
 ## Models and account access
 
 - **Live demo:** Astra Mini is the original **1,927-parameter** experimental character model. Guided replies and generated replies are separate modes. It is not a general-purpose assistant.
