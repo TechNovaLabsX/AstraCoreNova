@@ -93,3 +93,5 @@ body:has(#settings-panel:not([hidden])){overflow:hidden}
 .settings-search input{border:0;background:transparent;width:100%;min-width:0}
 .settings-detail{max-width:100%;padding:1rem;border:1px solid var(--line);border-radius:1.05rem;background:rgba(255,255,255,.88)}
 .settings-detail .bar{padding:.4rem 0;justify-content:flex-start;border:0}.settings-detail p{color:var(--muted);font-size:.88rem}
+
+.welcome .owner-wordmark{display:block;margin:-1.35rem auto -1.65rem;width:min(60vw,13rem);height:auto}

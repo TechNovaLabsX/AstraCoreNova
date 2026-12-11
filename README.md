@@ -1,5 +1,9 @@
 # AstraCoreNova
 
+<img src="web/workspace/astracorenova-logo.png" alt="AstraCoreNova by TechNova Labs" width="220">
+
+[Version downloads on GitHub Releases](https://github.com/TechNovaLabsX/AstraCoreNova/releases)
+
 [![Original INT8 checkpoint](https://github.com/TechNovaLabsX/AstraCoreNova/actions/workflows/int8.yml/badge.svg)](https://github.com/TechNovaLabsX/AstraCoreNova/actions/workflows/int8.yml)
 
 [Open AstraCoreNova Chat Workspace](https://astracore-nova.vercel.app/web/workspace/)
