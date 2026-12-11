@@ -14,7 +14,7 @@ AstraCoreNova is a browser-based chat workspace and an independent small-model r
 
 ## Try the workspace
 
-1. Open the web demo and ask **How do I pin a chat?**
+1. Open the web demo and ask **How do I pin a chat?** or **என் chat-ஐ எப்படி சேமிப்பது?**. Guided answers in Tamil and English cover workspace actions; they are not general model answers
 2. Open the sidebar to start a chat, search history, or pin a conversation.
 3. Open **Settings** to adjust the app or export the current chat. History is local to this browser; the demo is not cloud synced.
 

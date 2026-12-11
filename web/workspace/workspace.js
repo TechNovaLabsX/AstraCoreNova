@@ -239,6 +239,19 @@ $("model").onchange=loadModel;
 function guidedAnswer(prompt,hasAttachments){
  const q=prompt.toLocaleLowerCase().trim().replace(/[!?.,]+$/u,"");
  const tamil=/[\u0B80-\u0BFF]/u.test(q);
+ if(tamil){
+  if(/(?:பின்|பின்செய்)[\s-]*(?:செய்|பண்ண|வைக்க)|(?:chat|சாட்|உரையாடல்).*\bpin\b|(?:\bpin\b).*(?:எப்படி|எங்க)/iu.test(q))
+   return "Chats-ல் உரையாடலைத் திறங்க. அடுத்து Settings → Chats and folders → Chat settings → Pin chat என்பதைத் தேர்வு செய்யுங்க.";
+  if(/ஏற்றுமதி|எக்ஸ்போர்ட்|பதிவிறக்க|(?:\bexport\b).*(?:எப்படி|எங்க)/iu.test(q))
+   return "உரையாடலைத் திறந்து Settings → History and data → Export current chat அழுத்துங்க. அந்த chat JSON file-ஆ பதிவிறங்கும்.";
+  if(/(?:chat|சாட்|உரையாடல்|வரலாறு|history).*(?:சேமி|சேமிப்|save)|(?:சேமி|save).*(?:எப்படி|chat|சாட்|உரையாடல்)/iu.test(q))
+   return "உங்க chat இந்த browser-லேயே சேமிக்கப்படும். Chats பட்டியலில் அதை மீண்டும் திறக்கலாம். வேறொரு phone-க்கு தானாக வராது; தேவைப்பட்டா Export current chat பயன்படுத்துங்க.";
+  if(/(?:chat|சாட்|உரையாடல்).*(?:தேடு|தேடுவது|தேடுவ|search)|(?:வரலாறு|history).*(?:எங்க|எங்கே|கிடைக்)/iu.test(q))
+   return "Chats பட்டியலைத் திறந்து Search-ஐ அழுத்துங்க. Chat பெயரையோ அதில் வந்த வார்த்தையையோ type பண்ணி தேடலாம்.";
+  if(/உதவி|என்ன செய்ய முடியும்|எப்படி பயன்படுத்துவது/u.test(q))
+   return "இந்த app-ல் chat-ஐ சேமிக்க, தேட, pin செய்ய, JSON file-ஆ export செய்ய உதவுவேன். உதாரணம்: ‘என் chat-ஐ எப்படி சேமிப்பது?’";
+ }
+
  if(/^(hi|hello|hey|good morning|good evening|வணக்கம்|ஹாய்|ஹலோ)$/iu.test(q))
    return tamil?"வணக்கம்! நான் AstraCoreNova. இந்த app-ஐப் பயன்படுத்த உதவலாம்.":("Hi! I’m AstraCoreNova. I can help you use the workspace."+ (hasAttachments?" I can see the attachment name, but I cannot read its contents.":""));
  if(/^(what can you do|help|how do i save a chat|how do i pin a chat|how do i export a chat)$/iu.test(q)){

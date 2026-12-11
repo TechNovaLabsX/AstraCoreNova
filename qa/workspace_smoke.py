@@ -107,6 +107,20 @@ def run(origin):
             expect(page.locator("#move")).to_have_value("Research")
             page.get_by_role("button", name="Back from settings").click()
             page.get_by_role("button", name="Back from settings").click()
+            if width == 390 and page.locator("#drawer-close").is_visible():
+                page.locator("#drawer-close").click()
+            for q,answer in [
+                ("என் chat-ஐ எப்படி சேமிப்பது?", "இந்த browser-லேயே சேமிக்கப்படும்"),
+                ("ஒரு chat-ஐ pin செய்வது எப்படி?", "Pin chat"),
+                ("உரையாடலை எப்படிப் பதிவிறக்குவது?", "JSON file"),
+                ("How do I pin a chat?", "Pin chat"),
+                ("செவ்வாயின் நிலவுகள் என்ன?", "உறுதியான பதில்"),
+            ]:
+                page.locator("#prompt").fill(q)
+                page.get_by_role("button", name="Send", exact=True).click()
+                expect(page.locator("#messages article.assistant").last).to_contain_text(answer)
+            if width == 390 and not page.get_by_role("button", name="Search chats", exact=True).is_visible():
+                page.get_by_role("button", name="Chats", exact=True).click()
             page.get_by_role("button", name="Search chats", exact=True).click()
             page.locator("#search").fill("impossible title")
             expect(page.locator("#history")).to_contain_text("No chats match.")
