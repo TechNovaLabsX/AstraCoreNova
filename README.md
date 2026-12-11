@@ -5,6 +5,7 @@
 <h1 align="center">AstraCoreNova</h1>
 <p align="center">
   <a href="https://astracore-nova.vercel.app/web/workspace/">Open web demo</a> ·
+  <a href="https://astracore-nova.vercel.app/web/about/">Project overview</a> ·
   <a href="https://github.com/TechNovaLabsX/AstraCoreNova/releases">GitHub Releases</a> ·
   <a href="docs/DEMO-GUIDE.md">Demo guide</a>
 </p>
