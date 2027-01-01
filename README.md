@@ -45,3 +45,7 @@ python -m http.server 8000
 ```
 
 Open `http://localhost:8000/web/workspace/`. To reproduce the original model, run `python nova_train.py --steps 9000`, then `python -m unittest -v test_nova test_quantize`.
+
+
+## Native Android development handoff (not a finished APK)
+Read [SkyDive workflow](docs/SKYDIVE_WORKFLOW.md), [native UI design spec](design/ANDROID_UI_SPEC.md), [design board](design/AstraCoreNova-native-UI-board.png), [design tokens](design/tokens.json), [launcher resources](android-branding/README.md), and [copy-paste SkyDive prompt](docs/SKYDIVE_PROMPT.txt). The native app and larger original model still require implementation and verified testing; existing guest web demo remains unchanged.
