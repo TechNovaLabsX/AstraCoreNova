@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>AstraCoreNova Mini</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="logo" aria-label="AstraCoreNova logo">A</div>
+        <div>
+          <strong>AstraCoreNova</strong>
+          <span>Mini</span>
+        </div>
+        <button class="sidebar-tool" id="searchChats" type="button">Search chats</button>
+      </div>
+      <button class="new-chat" id="newChat" type="button"><span>+</span> New chat</button>
+      <nav class="history" id="history" aria-label="Chat history"></nav>
+      <div class="sidebar-footer">
+        <div class="status-dot" id="statusDot"></div>
+        <div>
+          <span id="modelStatus">Checking model</span>
+          <small id="modelMeta">Loading</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="chat">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" type="button" aria-label="Open chat history">Menu</button>
+        <div class="topbar-title">
+          <strong>AstraCoreNova</strong>
+          <span id="chatTitle">New conversation</span>
+        </div>
+        <select id="modelSelect" class="model-select" aria-label="Select model">
+          <option value="mini">Mini - 1.311M parameters</option>
+          <option value="smart-mini" disabled>Smart Mini - not trained</option>
+          <option value="1b" disabled>1B - not trained</option>
+        </select>
+        <button class="icon-button" id="deleteChat" type="button" aria-label="Delete current chat">Delete</button>
+      </header>
+
+      <section class="messages" id="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <div class="welcome-mark">A</div>
+          <h1>AstraCoreNova Mini</h1>
+          <p>This is a local English language model trained from random initialization. It is a learning-scale model and may produce incorrect or repetitive text.</p>
+          <div class="suggestions" aria-label="Suggested questions">
+            <button type="button" data-prompt="Explain what a local language model can learn.">Explain local models</button>
+            <button type="button" data-prompt="Give a concise English sentence about clean text.">Write a sentence</button>
+          </div>
+        </div>
+      </section>
+
+      <footer class="composer-wrap">
+        <div class="controls">
+          <label>Temperature <input id="temperature" type="range" min="0.05" max="2" step="0.05" value="0.8"><output id="temperatureValue">0.80</output></label>
+          <label>Maximum tokens <input id="maxTokens" type="number" min="1" max="256" value="64"></label>
+          <label><input id="webSearch" type="checkbox"> Web search</label>
+        </div>
+        <div class="composer">
+          <button class="attachment-button" id="attach" type="button" aria-label="Attach a text document" title="Attach text document">Attach</button>
+          <input id="fileInput" type="file" accept=".txt,.md" hidden>
+          <textarea id="prompt" rows="1" maxlength="8192" placeholder="Message AstraCoreNova" aria-label="Message"></textarea>
+          <button class="send-button" id="send" type="button" aria-label="Send message">Send</button>
+          <button class="stop-button" id="stop" type="button" aria-label="Stop generation" hidden>Stop</button>
+        </div>
+        <div class="notice" id="notice"></div>
+      </footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

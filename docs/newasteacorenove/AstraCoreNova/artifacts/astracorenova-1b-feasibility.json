@@ -1,0 +1,19 @@
+{
+  "profile": "astracorenova-1b",
+  "parameter_count": 1041852416,
+  "meets_1b_minimum": true,
+  "hardware": {
+    "ram_gb": 17.18,
+    "disk_free_gb": 386.093,
+    "mps_available": true,
+    "torch_version": "2.8.0"
+  },
+  "memory_estimates": {
+    "fp32_weights_gb": 4.167,
+    "bf16_weights_gb": 2.084,
+    "adamw_fp32_master_and_states_gb": 12.502
+  },
+  "allocation_status": "not_allocated",
+  "full_training_status": "blocked_pending_lawful_corpus_and_sufficient_compute",
+  "checkpoint": null
+}

@@ -1,0 +1,15 @@
+{
+  "seed": 2027,
+  "train_tokens": 53,
+  "val_tokens": 0,
+  "test_tokens": 0,
+  "deduplicated_documents": 1,
+  "provenance": [
+    {
+      "source": "data/raw/seed.txt",
+      "sha256": "af91880467035d7188e6751692dae738050531b1199f093ad45d94067b83343c",
+      "clean_sha256": "af91880467035d7188e6751692dae738050531b1199f093ad45d94067b83343c",
+      "characters": 1784
+    }
+  ]
+}

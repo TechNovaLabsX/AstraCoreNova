@@ -1,0 +1,21 @@
+# Implementation checklist
+
+- [x] Audit repository and local hardware
+- [x] Initialize local Git repository
+- [x] Create project structure
+- [x] Train an original 4096-token byte-pair tokenizer
+- [x] Prepare and split English source data
+- [x] Implement exact decoder-only Transformer architecture
+- [x] Verify parameter count and causal masking
+- [x] Run short real training and save genuine checkpoint
+- [x] Implement streaming local inference
+- [x] Build responsive persistent chat web app
+- [x] Run tokenizer, model, training, inference, and web tests
+- [x] Record benchmarks, checksums, provenance, and remaining limits
+- [ ] Replace the smoke corpus with a substantial lawful English corpus
+- [ ] Complete meaningful pretraining, validation and held-out evaluation
+- [x] Implement separate 1B architecture and exact feasibility report
+- [x] Implement separate 13,767,552-parameter Smart Mini architecture
+- [x] Run a real MPS Smart Mini training-step benchmark
+- [ ] Train and checkpoint Smart Mini on substantial lawful English data
+- [ ] Implement real source-backed retrieval citations from successful public searches

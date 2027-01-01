@@ -1,0 +1,14 @@
+{
+  "parameter_count": 1311872,
+  "device": "mps",
+  "generation_seconds": 5.481125,
+  "generated_tokens": 24,
+  "tokens_per_second": 4.379,
+  "sample_text_ascii_only": true,
+  "held_out_test_perplexity": 2195.888916015625,
+  "limitations": [
+    "Learning-scale model",
+    "Tiny smoke corpus",
+    "No claim of factual accuracy or ChatGPT-level knowledge"
+  ]
+}

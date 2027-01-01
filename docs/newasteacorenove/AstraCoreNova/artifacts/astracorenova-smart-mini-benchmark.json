@@ -1,0 +1,17 @@
+{
+  "profile": "astracorenova-smart-mini",
+  "parameter_count": 13767552,
+  "vocab_size": 8192,
+  "device": "mps",
+  "mps_available": true,
+  "ram_gb": 17.18,
+  "disk_free_gb": 386.085,
+  "benchmark_sequence_length": 64,
+  "benchmark_batch_size": 1,
+  "one_step_seconds": 0.024589,
+  "one_step_loss": 6.293166,
+  "fp32_weight_gb": 0.055,
+  "fp32_checkpoint_gb": 0.055,
+  "training_status": "genuine_smart_mini_smoke_benchmark",
+  "full_corpus_status": "pending_lawful_corpus"
+}
