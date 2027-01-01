@@ -1,0 +1,2 @@
+# Native Android app launcher art
+Original AstraCoreNova star-and-orbit mark adapted to Android vector and adaptive icon resources. Existing canonical artwork in web/workspace/astra-mark.svg and astracorenova-logo.png is unchanged. Copy the res/ subdirectories into the real Android app module after inspecting existing resources. This is an asset staging folder, not a complete Android project. Verify render and adaptive masks on Android. Use @mipmap/ic_launcher for manifest icon and roundIcon.
